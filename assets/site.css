@@ -165,7 +165,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .package.is-featured { border-color: #fdba74; box-shadow: 0 0 0 4px #fed7aa66, var(--shadow-lg); transform: translateY(-8px); }
 .package h3 { font-size: 22px; font-weight: 800; }
 .package > p { min-height: 52px; color: var(--ink-soft); font-size: 15px; }
-.package ul { flex: 1; margin-bottom: 8px; }
+.package ul { flex: 1; align-content: start; margin-bottom: 8px; }
 .badge { position: absolute; top: -13px; left: 28px; padding: 5px 12px; border-radius: 999px; color: #fff; background: linear-gradient(180deg, #fb8a3c, var(--accent-deep)); font-size: 12px; font-weight: 700; letter-spacing: .02em; box-shadow: 0 6px 14px -6px #ea580ccc; }
 .price { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 16px; border-radius: 12px; background: var(--peach); }
 .price span { color: var(--accent-text); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }

@@ -1,0 +1,187 @@
+{
+    "hero": {
+        "eyebrow": "Cloud accounting for Nepal",
+        "title": "Accounting made for the way Nepal does business.",
+        "highlight": "Nepal",
+        "lead": "Keep your books in B.S. or A.D., follow every rupee of VAT and TDS, and run payroll with salary tax worked out for you. Every voucher is checked and approved before it reaches the books.",
+        "points": [
+            "B.S. and A.D.",
+            "VAT and TDS ready",
+            "English and नेपाली",
+            "Works on phone"
+        ],
+        "caption": "Monthly Payroll"
+    },
+    "facts": [
+        {
+            "number": "6",
+            "text": "engines in one system"
+        },
+        {
+            "number": "3",
+            "text": "steps to approve a voucher"
+        },
+        {
+            "number": "2",
+            "text": "calendars, B.S. and A.D."
+        },
+        {
+            "number": "1",
+            "text": "database for each company"
+        }
+    ],
+    "engines": {
+        "show": true,
+        "title": "One system for the whole office.",
+        "lead": "Accounting is in every package. The other engines are switched on when the business needs them, without changing software.",
+        "items": [
+            {
+                "name": "Accounting",
+                "text": "Double-entry books with vouchers that are checked and approved before they count.",
+                "points": [
+                    "Journal, payment and receipt vouchers",
+                    "VAT registers and tax invoices",
+                    "TDS by heading, party and due date",
+                    "Financial statements and ageing"
+                ]
+            },
+            {
+                "name": "Inventory",
+                "text": "Stock kept in step with the books: every purchase and sale moves the quantity and the accounts.",
+                "points": [
+                    "Purchase and sales vouchers with returns",
+                    "Locations, transfers and assemblies",
+                    "Barcode scanning, even with a phone",
+                    "Stock summary and profit per item"
+                ]
+            },
+            {
+                "name": "Fixed Assets",
+                "text": "A register taken from the vouchers that buy the assets, depreciated month by month.",
+                "points": [
+                    "Straight line or written down value",
+                    "Monthly depreciation by voucher",
+                    "Pool-wise depreciation for income tax",
+                    "Disposal with gain or loss"
+                ]
+            },
+            {
+                "name": "Payroll",
+                "text": "Monthly payroll with salary tax worked out under the rules of the income year.",
+                "points": [
+                    "Social Security Tax and Remuneration Tax",
+                    "SSF, provident fund and CIT",
+                    "Payslips, certificates and letters",
+                    "Advances and employee statements"
+                ]
+            },
+            {
+                "name": "Budget",
+                "text": "Budgets prepared, reviewed and approved, then followed against what was spent.",
+                "points": [
+                    "Budget heads and versions",
+                    "Budget against actual, as it happens",
+                    "Sources and applications of funds",
+                    "Approval at every stage"
+                ]
+            },
+            {
+                "name": "Procurement",
+                "text": "Buying under the Public Procurement Act, from requisition to purchase order.",
+                "points": [
+                    "Requisition slips and cost estimates",
+                    "Suppliers kept year by year",
+                    "Purchase orders with approval",
+                    "Checks against the approved budget"
+                ]
+            }
+        ]
+    },
+    "features": {
+        "show": true,
+        "title": "The work of a month, done properly.",
+        "items": [
+            {
+                "title": "Every report your auditor asks for",
+                "text": "Trial balance, balance sheet, profit and loss, cash flows, ledgers, ageing and VAT registers come straight from the books, for any period, in B.S. or A.D.",
+                "points": [
+                    "Printed on your letterhead, with your logo",
+                    "Exported to Excel with figures as numbers",
+                    "Balance confirmation letters for every party"
+                ],
+                "caption": "Reports"
+            },
+            {
+                "title": "Each employee's account, like a ledger",
+                "text": "Salary earned, salary paid, advances given and recovered, all in one statement with a running balance, so you always know what is owed to whom.",
+                "points": [
+                    "Advances recovered in equal monthly instalments",
+                    "Payables of every employee as on any date",
+                    "Salary tax worked out under the year's rules"
+                ],
+                "caption": "Employee Statement"
+            },
+            {
+                "title": "Letters to the bank, ready to sign",
+                "text": "The salary transfer letter to your bank and the contribution letters to SSF, provident fund and CIT are written for you, with the table, the total and the amount in words.",
+                "points": [
+                    "Tick only the employees on the letter",
+                    "Bank name and branch filled in from the ledger",
+                    "On your letterhead, with your signatory"
+                ],
+                "caption": "Payment Letters"
+            }
+        ]
+    },
+    "why": {
+        "show": true,
+        "title": "Built for Nepal, and for the people who check the books.",
+        "items": [
+            {
+                "title": "Made for Nepal",
+                "text": "B.S. or A.D. dates with one click, a fiscal year from Shrawan to Ashadh, and VAT and TDS as Nepal files them."
+            },
+            {
+                "title": "Easy to handle",
+                "text": "Clear screens, one search box for everything, and a manual in English and Nepali inside the software."
+            },
+            {
+                "title": "Works on your phone",
+                "text": "The same account on a computer, tablet or phone, and it installs on the home screen as an app."
+            },
+            {
+                "title": "Control built in",
+                "text": "Every voucher goes from maker to checker to approver. Nothing is deleted, and the audit trail shows who did what."
+            },
+            {
+                "title": "Ready for audit",
+                "text": "Auditors get read-only sign-ins. Statements, ledgers and confirmation letters come from the books, on your letterhead."
+            },
+            {
+                "title": "Your data stays yours",
+                "text": "Each company has its own database, and can download a full backup of its data at any time."
+            },
+            {
+                "title": "Excel and print everywhere",
+                "text": "Every report and list prints on your letterhead and goes to Excel with its figures as numbers."
+            },
+            {
+                "title": "Nothing to install",
+                "text": "It runs in the browser. Improvements reach you as they are released, with no upgrade to buy."
+            }
+        ]
+    },
+    "packages": {
+        "show": true,
+        "title": "Pay only for what you use.",
+        "lead": "Every package includes the user manual, backups you can download, and updates as they are released.",
+        "items": []
+    },
+    "contact": {
+        "title": "See FinCore with your own books.",
+        "lead": "Tell us a little about your business and we will arrange a demo, answer your questions and give you a price for the package that suits you.",
+        "phone": "",
+        "email": "",
+        "address": ""
+    }
+}
