@@ -1,6 +1,9 @@
 Options -Indexes
 DirectoryIndex index.php
 
+# The site is installed with git: its history is never served.
+RedirectMatch 404 /\.git
+
 <Files "settings.php">
   Require all denied
 </Files>
