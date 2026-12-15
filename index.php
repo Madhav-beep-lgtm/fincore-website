@@ -35,6 +35,7 @@ $contact = $c['contact'] ?? [];
 $images = $c['images'] ?? [];
 $signIn = (string) ($c['links']['sign_in'] ?? $app.'/login');
 $enquiry = (string) ($c['links']['enquiry'] ?? $app.'/website/enquiries');
+$chat = (string) ($c['links']['chat'] ?? $app.'/api/website/chat');
 
 // Each place keeps its icon and colour, whatever its wording says.
 $engineMarks = [['calculator', 'is-violet'], ['package', 'is-cyan'], ['factory', 'is-stone'], ['wallet', 'is-pink'], ['chart-pie', 'is-amber'], ['shopping-cart', 'is-teal']];
@@ -44,6 +45,69 @@ $pointIcons = ['calendar', 'receipt-text', 'languages', 'smartphone'];
 
 $picture = static function (string $key, string $standard) use ($images, $asset): string {
     return ! empty($images[$key]) ? (string) $images[$key] : $asset('shots/'.$standard.'.webp');
+};
+
+// The screens at the top, in turn: a picture the platform owner chose, else the standard screen of its place.
+$standardSlides = ['payroll', 'stock', 'budget', 'transactions', 'reports', 'assets'];
+$slideList = $list($hero['slides'] ?? []);
+if ($slideList === []) {
+    $slideList = [['caption' => $hero['caption'] ?? 'Monthly Payroll', 'title' => 'Posted', 'note' => 'Payroll for Bhadra 2083']];
+}
+$slides = [];
+foreach ($slideList as $i => $slide) {
+    $key = 'slide'.($i + 1);
+    $chosen = ! empty($images[$key]) ? (string) $images[$key] : ($i === 0 && ! empty($images['hero']) ? (string) $images['hero'] : '');
+    $standard = $standardSlides[$i] ?? null;
+    if (! is_array($slide) || trim((string) ($slide['caption'] ?? '')) === '' || ($chosen === '' && ($standard === null || ! is_file(__DIR__.'/assets/shots/'.$standard.'.webp')))) {
+        continue;
+    }
+    $slides[] = [
+        'caption' => (string) $slide['caption'],
+        'title' => (string) ($slide['title'] ?? ''),
+        'note' => (string) ($slide['note'] ?? ''),
+        'src' => $chosen !== '' ? $chosen : $asset('shots/'.$standard.'.webp'),
+    ];
+}
+
+// The chat's greeting: hello, a question, and the engines with what each does.
+$chatSettings = $c['chat'] ?? [];
+$chatGreeting = trim((string) ($chatSettings['greeting'] ?? '')) !== '' ? (string) $chatSettings['greeting'] : 'Namaste! Welcome to FinCore Accounting.';
+$chatQuestion = trim((string) ($chatSettings['question'] ?? 'Can we help you with anything?'));
+$chatReplies = array_values(array_filter(array_map('strval', $list($chatSettings['replies'] ?? ['I would like a demo', 'What does it cost?', 'I have another question'])), static function (string $reply): bool {
+    return trim($reply) !== '';
+}));
+$chatEngines = [];
+foreach ($list($engines['items'] ?? []) as $i => $engine) {
+    if (is_array($engine) && trim((string) ($engine['name'] ?? '')) !== '') {
+        $chatEngines[] = [$engineMarks[$i][0] ?? 'check', $engineMarks[$i][1] ?? '', (string) $engine['name'], (string) ($engine['text'] ?? '')];
+    }
+}
+
+// The gallery: a picture the platform owner chose, else the standard screen of its place. A screen
+// without a name, or without a picture, is left out.
+$gallery = $c['gallery'] ?? [];
+$standardGallery = ['gallery/tds', 'shots/assets', 'gallery/vat-register', 'gallery/confirmation', 'gallery/scanner', 'gallery/stock-entry', 'gallery/labels', 'gallery/stock-check',
+    'gallery/etds', 'gallery/tds-receivable', 'gallery/balance-sheet', 'gallery/profit-loss', 'gallery/cash-flow', 'gallery/equity', 'gallery/trial-balance', 'shots/payroll'];
+$galleryItems = [];
+foreach ($list($gallery['items'] ?? []) as $i => $item) {
+    $key = 'gallery'.($i + 1);
+    $standard = $standardGallery[$i] ?? null;
+    $src = ! empty($images[$key]) ? (string) $images[$key] : ($standard !== null && is_file(__DIR__.'/assets/'.$standard.'.webp') ? $asset($standard.'.webp') : '');
+    if (! is_array($item) || trim((string) ($item['caption'] ?? '')) === '' || $src === '') {
+        continue;
+    }
+    $galleryItems[] = ['caption' => (string) $item['caption'], 'text' => (string) ($item['text'] ?? ''), 'group' => trim((string) ($item['group'] ?? '')), 'src' => $src];
+}
+$galleryGroups = array_values(array_unique(array_filter(array_column($galleryItems, 'group'))));
+
+// The phone as the barcode scanner.
+$scanner = $c['scanner'] ?? [];
+$scannerIcons = ['barcode', 'scan-barcode', 'package-search', 'monitor-smartphone'];
+$scannerPoints = array_filter($list($scanner['items'] ?? []), static function ($item): bool {
+    return is_array($item) && trim((string) ($item['title'] ?? '')) !== '';
+});
+$phonePicture = static function (string $key, string $standard) use ($images, $asset): string {
+    return ! empty($images[$key]) ? (string) $images[$key] : $asset('gallery/'.$standard.'.webp');
 };
 
 $title = $e($hero['title'] ?? '');
@@ -74,7 +138,9 @@ $contacts = array_filter([
 
 $menu = array_filter([
     'engines' => $shown($engines) ? 'Engines' : null,
+    'scanner' => $shown($scanner) && $scanner !== [] ? 'Barcode' : null,
     'features' => $shown($features) ? 'Features' : null,
+    'gallery' => $shown($gallery) && $galleryItems !== [] ? 'Screens' : null,
     'why' => $shown($why) ? 'Why FinCore' : null,
     'packages' => $shown($packages) && $packageItems !== [] ? 'Packages' : null,
     'contact' => 'Contact',
@@ -100,6 +166,7 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
   <link rel="stylesheet" href="<?= $e($asset('site.css')) ?>">
   <script>document.documentElement.classList.add("js");</script>
   <script src="<?= $e($asset('site.js')) ?>" defer></script>
+  <script src="<?= $e($asset('chat.js')) ?>" defer></script>
 </head>
 <body>
 <?php readfile(__DIR__.'/assets/icons.svg'); ?>
@@ -139,16 +206,27 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
           </ul>
         <?php endif; ?>
       </div>
-      <figure class="hero-shot reveal">
-        <div class="frame">
-          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>fincore<?= ($hero['caption'] ?? '') !== '' ? ' · '.$e($hero['caption']) : '' ?></span></div>
-          <img src="<?= $e($picture('hero', 'payroll')) ?>" width="2160" height="1350" alt="<?= $e(($hero['caption'] ?? '') !== '' ? 'The '.$hero['caption'].' screen of FinCore' : 'A screen of FinCore') ?>" fetchpriority="high">
-        </div>
-        <?php if (empty($images['hero'])): ?>
-          <figcaption class="float-card float-one"><?= $icon('circle-check') ?><span><strong>Posted</strong>Payroll for Bhadra 2083</span></figcaption>
+      <div class="hero-visual reveal" data-slides>
+        <figure class="hero-shot">
+          <div class="frame">
+            <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>fincore · <span data-slide-caption><?= $e($slides[0]['caption'] ?? '') ?></span></span></div>
+            <div class="slides">
+              <?php foreach ($slides as $i => $slide): ?>
+                <img class="slide<?= $i === 0 ? ' is-active' : '' ?>" src="<?= $e($slide['src']) ?>" width="2160" height="1350" alt="<?= $e('The '.$slide['caption'].' screen of FinCore') ?>" data-caption="<?= $e($slide['caption']) ?>" data-title="<?= $e($slide['title']) ?>" data-note="<?= $e($slide['note']) ?>"<?= $i === 0 ? ' fetchpriority="high"' : ' loading="lazy"' ?>>
+              <?php endforeach; ?>
+            </div>
+          </div>
+          <figcaption class="float-card float-one"<?= ($slides[0]['title'] ?? '') === '' && ($slides[0]['note'] ?? '') === '' ? ' hidden' : '' ?>><?= $icon('circle-check') ?><span><strong data-slide-title><?= $e($slides[0]['title'] ?? '') ?></strong><span data-slide-note><?= $e($slides[0]['note'] ?? '') ?></span></span></figcaption>
+          <figcaption class="float-card float-two"><?= $icon('shield-check') ?><span><strong>Maker → Checker → Approver</strong>on every voucher</span></figcaption>
+        </figure>
+        <?php if (count($slides) > 1): ?>
+          <div class="slide-tabs" role="tablist" aria-label="Screens of FinCore">
+            <?php foreach ($slides as $i => $slide): ?>
+              <button type="button" role="tab" data-slide-tab aria-selected="<?= $i === 0 ? 'true' : 'false' ?>" tabindex="<?= $i === 0 ? '0' : '-1' ?>"><?= $e($slide['caption']) ?></button>
+            <?php endforeach; ?>
+          </div>
         <?php endif; ?>
-        <figcaption class="float-card float-two"><?= $icon('shield-check') ?><span><strong>Maker → Checker → Approver</strong>on every voucher</span></figcaption>
-      </figure>
+      </div>
     </div>
   </section>
 
@@ -185,6 +263,29 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     </section>
   <?php endif; ?>
 
+  <?php if (isset($menu['scanner'])): ?>
+    <section class="section scanner" id="scanner">
+      <div class="wrap scanner-grid">
+        <div class="scanner-copy reveal">
+          <?php if (($scanner['eyebrow'] ?? '') !== ''): ?><p class="eyebrow"><span></span><?= $e($scanner['eyebrow']) ?></p><?php endif; ?>
+          <h2><?= $e($scanner['title'] ?? '') ?></h2>
+          <?php if (($scanner['lead'] ?? '') !== ''): ?><p class="scanner-lead"><?= $e($scanner['lead']) ?></p><?php endif; ?>
+          <ol class="scanner-points">
+            <?php foreach ($scannerPoints as $i => $point): ?>
+              <li><span class="tile is-cyan"><?= $icon($scannerIcons[$i] ?? 'check') ?></span><span><strong><?= $e($point['title']) ?></strong><?= $e($point['text'] ?? '') ?></span></li>
+            <?php endforeach; ?>
+          </ol>
+        </div>
+        <div class="phones reveal" aria-hidden="true">
+          <div class="phone phone-back"><div class="phone-screen"><span class="phone-status">9:41</span><img src="<?= $e($phonePicture('phone2', 'phone-stock')) ?>" width="780" height="1688" alt="" loading="lazy"></div></div>
+          <div class="phone phone-front"><div class="phone-screen"><span class="phone-status">9:41</span><img src="<?= $e($phonePicture('phone1', 'phone-scanner')) ?>" width="780" height="1688" alt="" loading="lazy"></div></div>
+          <span class="phone-tag tag-one"><?= $icon('scan-barcode') ?>Scanned with the camera</span>
+          <span class="phone-tag tag-two"><?= $icon('package-search') ?>Stock shown at once</span>
+        </div>
+      </div>
+    </section>
+  <?php endif; ?>
+
   <?php if ($shown($features)): ?>
     <section class="section section-tint" id="features">
       <div class="wrap">
@@ -208,6 +309,48 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
         <?php endforeach; ?>
       </div>
     </section>
+  <?php endif; ?>
+
+  <?php if (isset($menu['gallery'])): ?>
+    <section class="section" id="gallery">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span></span>Screens</p>
+          <h2><?= $e($gallery['title'] ?? '') ?></h2>
+          <?php if (($gallery['lead'] ?? '') !== ''): ?><p><?= $e($gallery['lead']) ?></p><?php endif; ?>
+        </div>
+        <?php if (count($galleryGroups) > 1): ?>
+          <div class="gallery-tabs reveal" role="group" aria-label="Show screens of">
+            <button type="button" data-gallery-filter="" aria-pressed="true">All<small><?= count($galleryItems) ?></small></button>
+            <?php foreach ($galleryGroups as $group): ?>
+              <button type="button" data-gallery-filter="<?= $e($group) ?>" aria-pressed="false"><?= $e($group) ?><small><?= count(array_filter($galleryItems, static function (array $item) use ($group): bool { return $item['group'] === $group; })) ?></small></button>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+        <div class="gallery-grid" data-gallery>
+          <?php foreach ($galleryItems as $i => $item): ?>
+            <figure class="shot reveal" data-group="<?= $e($item['group']) ?>">
+              <button type="button" data-gallery-open="<?= $i ?>" aria-label="<?= $e('See '.$item['caption'].' larger') ?>">
+                <span class="shot-frame"><img src="<?= $e($item['src']) ?>" width="2160" height="1350" alt="<?= $e('The '.$item['caption'].' screen of FinCore') ?>" loading="lazy"><span class="shot-zoom"><?= $icon('expand') ?></span></span>
+              </button>
+              <figcaption><?php if ($item['group'] !== ''): ?><small><?= $e($item['group']) ?></small><?php endif; ?><strong><?= $e($item['caption']) ?></strong><?php if ($item['text'] !== ''): ?><span><?= $e($item['text']) ?></span><?php endif; ?></figcaption>
+            </figure>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </section>
+    <dialog class="viewer" data-viewer aria-label="Screens of FinCore">
+      <div class="viewer-bar">
+        <span class="viewer-count" data-viewer-count></span>
+        <button type="button" data-viewer-close aria-label="Close"><?= $icon('x') ?></button>
+      </div>
+      <figure class="viewer-stage">
+        <img data-viewer-image alt="">
+        <figcaption><strong data-viewer-caption></strong><span data-viewer-text></span></figcaption>
+      </figure>
+      <button class="viewer-step is-prev" type="button" data-viewer-step="-1" aria-label="Previous screen"><?= $icon('chevron-left') ?></button>
+      <button class="viewer-step is-next" type="button" data-viewer-step="1" aria-label="Next screen"><?= $icon('chevron-right') ?></button>
+    </dialog>
   <?php endif; ?>
 
   <?php if ($shown($why)): ?>
@@ -280,6 +423,7 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
 
       <form class="demo-form reveal" method="POST" action="<?= $e($enquiry) ?>" novalidate data-demo-form>
         <h3>Request a demo</h3>
+        <p class="form-lead">Your message opens a chat with our team, and we answer it right here.</p>
         <?php if (isset($formMessages[$form])): ?>
           <p class="notice is-<?= $e($formMessages[$form][0]) ?>" role="<?= $formMessages[$form][0] === 'ok' ? 'status' : 'alert' ?>"><?= $icon($formMessages[$form][0] === 'ok' ? 'circle-check' : 'x') ?><?= $e($formMessages[$form][1]) ?></p>
         <?php endif; ?>
@@ -297,8 +441,8 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
             <?php foreach ($interests as $interest): ?><option<?= $interest === 'Not sure yet' ? ' selected' : '' ?>><?= $e($interest) ?></option><?php endforeach; ?>
           </select>
         </label>
-        <label><span>Message</span><textarea name="message" rows="4" maxlength="2000"></textarea></label>
-        <button class="btn btn-accent btn-lg btn-block" type="submit"><?= $icon('send') ?>Send request</button>
+        <label><span>Message</span><textarea name="message" rows="4" maxlength="2000" placeholder="What would you like to see in the demo?"></textarea></label>
+        <button class="btn btn-accent btn-lg btn-block" type="submit"><?= $icon('message-circle-more') ?>Start the conversation</button>
       </form>
     </div>
   </section>
@@ -317,5 +461,59 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     <p>© <?= date('Y') ?> FinCore Accounting</p>
   </div>
 </footer>
+
+<div class="chat" data-chat data-chat-url="<?= $e($chat) ?>">
+  <section class="chat-panel" id="chat" data-chat-panel role="dialog" aria-label="Chat with FinCore" hidden>
+    <header class="chat-head">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span><strong>FinCore team</strong><small>We reply here, and by email</small></span>
+      <button type="button" data-chat-close aria-label="Close the chat"><?= $icon('chevron-down') ?></button>
+    </header>
+    <div class="chat-scroll" data-chat-scroll>
+      <div class="chat-welcome">
+        <div class="chat-msg is-team"><p><?= $e($chatGreeting) ?></p></div>
+        <?php if ($chatQuestion !== ''): ?><div class="chat-msg is-team"><p><?= $e($chatQuestion) ?></p></div><?php endif; ?>
+        <?php if ($chatEngines !== []): ?>
+          <ul class="chat-engines" aria-label="The engines of FinCore">
+            <li class="chat-engines-head">What FinCore does, engine by engine</li>
+            <?php foreach ($chatEngines as [$engineIcon, $tone, $name, $text]): ?>
+              <li class="<?= $e($tone) ?>"><span class="tile"><?= $icon($engineIcon) ?></span><span><strong><?= $e($name) ?></strong><?= $e($text) ?></span></li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+        <small class="chat-by">FinCore team</small>
+        <?php if ($chatReplies !== []): ?>
+          <div class="chat-quick" aria-label="Quick replies">
+            <?php foreach ($chatReplies as $reply): ?><button type="button" data-chat-quick><?= $e($reply) ?></button><?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+      </div>
+      <div class="chat-thread" data-chat-thread aria-live="polite" hidden></div>
+      <form class="chat-start" data-chat-start novalidate>
+        <h3>Tell us how to reach you</h3>
+        <p>Write your question and we will answer it here. Leave your phone or email so we can reach you too.</p>
+        <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <label><span>Name <b>*</b></span><input name="name" required maxlength="100" autocomplete="name"></label>
+        <label><span>Phone <b>*</b></span><input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
+        <label><span>Email</span><input name="email" type="email" maxlength="150" autocomplete="email"></label>
+        <label><span>Message <b>*</b></span><textarea name="message" rows="3" required maxlength="2000"></textarea></label>
+        <button class="btn btn-accent btn-block" type="submit"><?= $icon('send-horizontal') ?>Start the chat</button>
+      </form>
+    </div>
+    <form class="chat-reply" data-chat-reply hidden>
+      <textarea name="body" rows="1" maxlength="2000" placeholder="Write a message" aria-label="Message"></textarea>
+      <button type="submit" aria-label="Send"><?= $icon('arrow-up') ?></button>
+    </form>
+    <p class="chat-error" data-chat-error role="alert" hidden></p>
+  </section>
+  <div class="chat-teaser" data-chat-teaser hidden>
+    <button class="chat-teaser-open" type="button" data-chat-teaser-open>
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span><strong><?= $e($chatGreeting) ?></strong><?= $e($chatQuestion !== '' ? $chatQuestion : 'Can we help you with anything?') ?></span>
+    </button>
+    <button class="chat-teaser-close" type="button" data-chat-teaser-close aria-label="Close the greeting"><?= $icon('x') ?></button>
+  </div>
+  <button class="chat-launcher" type="button" data-chat-launcher aria-controls="chat" aria-expanded="false"><?= $icon('message-circle-more') ?><span>Chat with us</span><b data-chat-badge hidden></b></button>
+</div>
 </body>
 </html>

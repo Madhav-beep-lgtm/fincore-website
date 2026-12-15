@@ -10,7 +10,38 @@
             "English and नेपाली",
             "Works on phone"
         ],
-        "caption": "Monthly Payroll"
+        "slides": [
+            {
+                "caption": "Monthly Payroll",
+                "title": "Posted",
+                "note": "Payroll for Bhadra 2083"
+            },
+            {
+                "caption": "Stock Summary",
+                "title": "In step with the books",
+                "note": "Valued at weighted average"
+            },
+            {
+                "caption": "Budget Overview",
+                "title": "Sources and applications",
+                "note": "Budget 2083/84 at a glance"
+            },
+            {
+                "caption": "Transactions",
+                "title": "Checked and approved",
+                "note": "before any voucher counts"
+            },
+            {
+                "caption": "Reports",
+                "title": "Ready",
+                "note": "Statements for any period"
+            },
+            {
+                "caption": "Fixed Assets",
+                "title": "Depreciated",
+                "note": "Month by month, by voucher"
+            }
+        ]
     },
     "facts": [
         {
@@ -39,10 +70,10 @@
                 "name": "Accounting",
                 "text": "Double-entry books with vouchers that are checked and approved before they count.",
                 "points": [
-                    "Journal, payment and receipt vouchers",
                     "VAT registers and tax invoices",
-                    "TDS by heading, party and due date",
-                    "Financial statements and ageing"
+                    "TDS report, e-TDS sheet and TDS receivable",
+                    "All financial statements, with cash flows and changes in equity",
+                    "Balance confirmation letters for every party"
                 ]
             },
             {
@@ -51,7 +82,7 @@
                 "points": [
                     "Purchase and sales vouchers with returns",
                     "Locations, transfers and assemblies",
-                    "Barcode scanning, even with a phone",
+                    "Barcodes scanned with your phone, no machine needed",
                     "Stock summary and profit per item"
                 ]
             },
@@ -97,6 +128,30 @@
             }
         ]
     },
+    "scanner": {
+        "show": true,
+        "eyebrow": "No scanning machine needed",
+        "title": "Your phone is the barcode scanner.",
+        "lead": "Open FinCore on any phone and its camera reads the barcode. There is no scanner to buy and nothing to install.",
+        "items": [
+            {
+                "title": "Make barcodes",
+                "text": "Every item gets a barcode of its own, and labels print in the size you choose, with the selling rate on them."
+            },
+            {
+                "title": "Enter stock by scanning",
+                "text": "Scan the goods into a purchase or sales voucher. The item, unit and rate fill themselves in."
+            },
+            {
+                "title": "See the stock at once",
+                "text": "Scan any item to see how much is in hand, where it is kept, what it cost and when it last sold."
+            },
+            {
+                "title": "Phone and computer together",
+                "text": "Scan on the phone while the voucher stays open on the computer, or save the scans and take them in later."
+            }
+        ]
+    },
     "features": {
         "show": true,
         "title": "The work of a month, done properly.",
@@ -130,6 +185,93 @@
                     "On your letterhead, with your signatory"
                 ],
                 "caption": "Payment Letters"
+            }
+        ]
+    },
+    "gallery": {
+        "show": true,
+        "title": "See how it looks.",
+        "lead": "Screens from FinCore as your team will use them. Choose any screen to see it larger.",
+        "items": [
+            {
+                "caption": "TDS Report",
+                "text": "Every deduction by heading, party and due date, with what is yet to deposit.",
+                "group": "TDS and VAT"
+            },
+            {
+                "caption": "Fixed Asset Register",
+                "text": "Assets taken from the vouchers that bought them, depreciated month by month.",
+                "group": "Statements and records"
+            },
+            {
+                "caption": "VAT Register",
+                "text": "The sales and purchase books laid out as the VAT Rules ask for them.",
+                "group": "TDS and VAT"
+            },
+            {
+                "caption": "Balance Confirmation",
+                "text": "A letter for each party with the balance and every entry of the period.",
+                "group": "Statements and records"
+            },
+            {
+                "caption": "Phone Barcode Scanner",
+                "text": "The phone camera reads the barcode. No scanning machine is needed.",
+                "group": "Barcode"
+            },
+            {
+                "caption": "Stock Entry by Barcode",
+                "text": "Goods scanned into a purchase voucher, with item, unit and rate filled in.",
+                "group": "Barcode"
+            },
+            {
+                "caption": "Barcode Labels",
+                "text": "Barcodes made for every item and printed as labels with the selling rate.",
+                "group": "Barcode"
+            },
+            {
+                "caption": "Stock after Scanning",
+                "text": "Scan an item to see its stock, cost, locations and last rates.",
+                "group": "Barcode"
+            },
+            {
+                "caption": "e-TDS Sheet",
+                "text": "Payee, PAN, payment and tax, ready for the e-TDS upload.",
+                "group": "TDS and VAT"
+            },
+            {
+                "caption": "TDS Receivable",
+                "text": "Tax your customers deducted, party by party, and what is left to adjust.",
+                "group": "TDS and VAT"
+            },
+            {
+                "caption": "Balance Sheet",
+                "text": "Assets, liabilities and equity as at any date, checked to balance.",
+                "group": "Statements and records"
+            },
+            {
+                "caption": "Profit and Loss",
+                "text": "Sales, cost of goods sold and expenses for any period.",
+                "group": "Statements and records"
+            },
+            {
+                "caption": "Statement of Cash Flows",
+                "text": "Operating, investing and financing cash flows, direct or indirect.",
+                "group": "Statements and records"
+            },
+            {
+                "caption": "Changes in Equity",
+                "text": "Share capital, retained earnings and the profit of the period, reconciled.",
+                "group": "Statements and records"
+            },
+            {
+                "caption": "Trial Balance",
+                "text": "Opening balances, the period's transactions and closing balances side by side.",
+                "group": "Statements and records"
+            },
+            {
+                "caption": "Monthly Payroll",
+                "text": "Salary, allowances, contributions and tax for every employee.",
+                "group": "Statements and records"
             }
         ]
     },
@@ -183,5 +325,15 @@
         "phone": "",
         "email": "",
         "address": ""
+    },
+    "chat": {
+        "greeting": "Namaste! Welcome to FinCore Accounting.",
+        "question": "Can we help you with anything?",
+        "replies": [
+            "I would like a demo",
+            "What does it cost?",
+            "Tell me about barcode scanning",
+            "I have another question"
+        ]
     }
 }
