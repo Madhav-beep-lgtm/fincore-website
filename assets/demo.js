@@ -10,7 +10,8 @@
   const wait = box.querySelector("[data-demo-wait]");
   const ready = box.querySelector("[data-demo-ready]");
   const error = box.querySelector("[data-demo-error]");
-  const UNREACHABLE = "We could not reach FinCore just now. Please check your connection and try again, or ask us in the chat.";
+  const word = (text) => (window.FINCORE_TEXT || {})[text] || text;
+  const UNREACHABLE = word("We could not reach FinCore just now. Please check your connection and try again, or ask us in the chat.");
 
   const show = (part) => {
     form.hidden = part !== form;
@@ -56,7 +57,7 @@
     }
     if (!ok) {
       show(form);
-      say(body.error || "The request could not be sent just now. Please try again in a minute, or ask us in the chat.");
+      say(body.error || word("The request could not be sent just now. Please try again in a minute, or ask us in the chat."));
       return;
     }
 

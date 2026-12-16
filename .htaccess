@@ -15,7 +15,7 @@ RedirectMatch 404 /\.git
 
 # The app's address, the code that reads the wording from it, and the copy kept of it are never served.
 RedirectMatch 404 /cache/
-<FilesMatch "^(settings|content)\.php$">
+<FilesMatch "^(settings|content|lang)\.php$">
   Require all denied
 </FilesMatch>
 AddType application/json .json

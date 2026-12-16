@@ -19,7 +19,8 @@
   const error = root.querySelector("[data-chat-error]");
   const contactForm = document.querySelector("[data-demo-form]");
   const teaser = root.querySelector("[data-chat-teaser]");
-  const UNREACHABLE = "We could not reach FinCore just now. Please check your connection and try again, or call us.";
+  const word = (text) => (window.FINCORE_TEXT || {})[text] || text;
+  const UNREACHABLE = word("We could not reach FinCore just now. Please check your connection and try again, or call us.");
 
   let token = null;
   try { token = localStorage.getItem(KEY); } catch (e) { token = null; }
@@ -51,7 +52,7 @@
     }
     const body = await response.json().catch(() => ({}));
     if (!response.ok) {
-      const failure = new Error(body.error || "The message could not be sent. Please try again, or call us.");
+      const failure = new Error(body.error || word("The message could not be sent. Please try again, or call us."));
       failure.status = response.status;
       throw failure;
     }

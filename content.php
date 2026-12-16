@@ -79,3 +79,46 @@ function fincore_read_json(string $body): ?array
 
     return is_array($data) && isset($data['hero']['title']) ? $data : null;
 }
+
+/**
+ * The wording in the visitor's language: each Nepali word where there is one, else the English. A list of
+ * words (points) is taken whole when it has any; a list of cards is taken card by card.
+ *
+ * @param mixed $en
+ * @param mixed $ne
+ * @return mixed
+ */
+function fincore_prefer($en, $ne)
+{
+    if (! is_array($en)) {
+        return is_string($ne) && trim($ne) !== '' ? $ne : $en;
+    }
+    if (! is_array($ne)) {
+        return $en;
+    }
+    if ($en === [] || array_keys($en) === range(0, count($en) - 1)) {
+        $cards = false;
+        foreach ($en as $item) {
+            $cards = $cards || is_array($item);
+        }
+        if (! $cards) {
+            $words = array_values(array_filter($ne, static function ($word): bool {
+                return is_string($word) && trim($word) !== '';
+            }));
+
+            return $words !== [] ? $words : $en;
+        }
+        foreach ($en as $i => $item) {
+            $en[$i] = fincore_prefer($item, $ne[$i] ?? null);
+        }
+
+        return $en;
+    }
+    foreach ($en as $key => $value) {
+        if (array_key_exists($key, $ne)) {
+            $en[$key] = fincore_prefer($value, $ne[$key]);
+        }
+    }
+
+    return $en;
+}

@@ -157,7 +157,7 @@ if (show) {
     caption.textContent = shot.querySelector("figcaption strong").textContent;
     const words = shot.querySelector("figcaption span");
     text.textContent = words ? words.textContent : "";
-    count.textContent = `${at + 1} of ${list.length}`;
+    count.textContent = ((window.FINCORE_TEXT || {})["%1$d of %2$d"] || "%1$d of %2$d").replace("%1$d", String(at + 1)).replace("%2$d", String(list.length));
     viewer.querySelectorAll("[data-viewer-step]").forEach((step) => { step.hidden = list.length < 2; });
   }
 
