@@ -335,5 +335,61 @@
             "Tell me about barcode scanning",
             "I have another question"
         ]
+    },
+    "demo": {
+        "show": true,
+        "title": "Try FinCore free for three days.",
+        "lead": "Ask for a demo company of your own: a trading company with its books, stock, VAT, TDS, payroll and fixed assets already in it. We open it and email you the sign-in. Enter anything you like; after three days it is erased with everything in it.",
+        "points": [
+            "Nothing to pay and nothing to install",
+            "Every engine open",
+            "Your phone as the barcode scanner",
+            "A short tour at your first sign-in"
+        ]
+    },
+    "customers": {
+        "show": true,
+        "title": "Businesses that keep their books on FinCore.",
+        "lead": "",
+        "names": [],
+        "reviews": []
+    },
+    "faq": {
+        "show": true,
+        "title": "Questions we are often asked.",
+        "items": [
+            {
+                "question": "Is FinCore made for Nepal's tax rules?",
+                "answer": "Yes. VAT registers and tax invoices are laid out as the VAT Rules ask, TDS is kept by heading with the e-TDS sheet ready to upload, salary tax is worked out under the rules of the income year, and every date can be in B.S. or A.D."
+            },
+            {
+                "question": "Do I need to install anything?",
+                "answer": "No. FinCore runs in the browser on a computer, tablet or phone, and installs on the home screen like an app. Improvements reach you as they are released."
+            },
+            {
+                "question": "Is my data safe?",
+                "answer": "Each company has a database of its own. Sign-ins can ask for a second code, every voucher goes from maker to checker to approver, and the audit trail shows who did what. You can download a full backup of your data at any time."
+            },
+            {
+                "question": "Can several people work at the same time?",
+                "answer": "Yes. Each person has their own sign-in and role (maker, checker, approver, auditor or admin) and sees only what that role allows."
+            },
+            {
+                "question": "Do I need a barcode scanner?",
+                "answer": "No. The camera of any phone reads barcodes in FinCore, and FinCore makes and prints the labels. A scanning machine works too, if you already have one."
+            },
+            {
+                "question": "Can I bring my existing accounts?",
+                "answer": "Yes. Ledgers and opening balances can be imported from Excel, and our team helps you set up your company."
+            },
+            {
+                "question": "How is the price decided?",
+                "answer": "By the engines your business needs and the number of people who use it. Ask us in the chat and we will give you a price for the package that suits you."
+            },
+            {
+                "question": "How do I learn to use it?",
+                "answer": "A short tour shows you round at your first sign-in, the user manual is inside the software in English and Nepali, and our team answers in the chat, by phone and by email."
+            }
+        ]
     }
 }

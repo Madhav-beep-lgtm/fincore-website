@@ -1,6 +1,15 @@
 Options -Indexes
 DirectoryIndex index.php
 
+# Always over https. A request that arrived as https through a proxy says so in X-Forwarded-Proto.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
 # The site is installed with git: its history is never served.
 RedirectMatch 404 /\.git
 

@@ -100,6 +100,25 @@ foreach ($list($gallery['items'] ?? []) as $i => $item) {
 }
 $galleryGroups = array_values(array_unique(array_filter(array_column($galleryItems, 'group'))));
 
+// The three-day demo, the customers and their words, and the questions answered.
+$demo = $c['demo'] ?? [];
+$demoUrl = (string) ($c['links']['demo'] ?? $app.'/api/website/demo');
+$customers = $c['customers'] ?? [];
+$customerNames = [];
+foreach ($list($customers['names'] ?? []) as $i => $name) {
+    $logo = (string) ($images['customer'.($i + 1)] ?? '');
+    if (trim((string) $name) !== '' || $logo !== '') {
+        $customerNames[] = ['name' => (string) $name, 'logo' => $logo];
+    }
+}
+$reviews = array_values(array_filter($list($customers['reviews'] ?? []), static function ($review): bool {
+    return is_array($review) && trim((string) ($review['quote'] ?? '')) !== '' && trim((string) ($review['name'] ?? '')) !== '';
+}));
+$faq = $c['faq'] ?? [];
+$questions = array_values(array_filter($list($faq['items'] ?? []), static function ($item): bool {
+    return is_array($item) && trim((string) ($item['question'] ?? '')) !== '' && trim((string) ($item['answer'] ?? '')) !== '';
+}));
+
 // The phone as the barcode scanner.
 $scanner = $c['scanner'] ?? [];
 $scannerIcons = ['barcode', 'scan-barcode', 'package-search', 'monitor-smartphone'];
@@ -143,8 +162,11 @@ $menu = array_filter([
     'gallery' => $shown($gallery) && $galleryItems !== [] ? 'Screens' : null,
     'why' => $shown($why) ? 'Why FinCore' : null,
     'packages' => $shown($packages) && $packageItems !== [] ? 'Packages' : null,
+    'faq' => $shown($faq) && $questions !== [] ? 'Questions' : null,
     'contact' => 'Contact',
 ]);
+$demoShown = $shown($demo) && $demo !== [];
+$customersShown = $shown($customers) && ($customerNames !== [] || $reviews !== []);
 $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     return is_array($fact) && trim((string) ($fact['number'] ?? '')) !== '';
 });
@@ -167,6 +189,7 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
   <script>document.documentElement.classList.add("js");</script>
   <script src="<?= $e($asset('site.js')) ?>" defer></script>
   <script src="<?= $e($asset('chat.js')) ?>" defer></script>
+  <script src="<?= $e($asset('demo.js')) ?>" defer></script>
 </head>
 <body>
 <?php readfile(__DIR__.'/assets/icons.svg'); ?>
@@ -179,11 +202,11 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
       <span class="brand-name">FinCore<small>ACCOUNTING</small></span>
     </a>
     <nav class="menu" id="menu" aria-label="Main">
-      <?php foreach ($menu as $anchor => $label): ?><a href="#<?= $e($anchor) ?>"><?= $e($label) ?></a><?php endforeach; ?>
+      <?php foreach ($menu as $anchor => $label): ?><?php if (! in_array($anchor, ['why', 'faq'], true)): ?><a href="#<?= $e($anchor) ?>"><?= $e($label) ?></a><?php endif; ?><?php endforeach; ?>
     </nav>
     <div class="top-actions">
       <a class="btn btn-line" href="<?= $e($signIn) ?>"><?= $icon('log-in') ?>Sign in</a>
-      <a class="btn btn-dark" href="#contact">Request a demo</a>
+      <a class="btn btn-dark" href="<?= $demoShown ? '#demo' : '#contact' ?>"><?= $demoShown ? 'Try it free' : 'Request a demo' ?></a>
       <button class="menu-toggle" type="button" aria-controls="menu" aria-expanded="false" aria-label="Open the menu" data-menu-toggle><?= $icon('menu') ?></button>
     </div>
   </div>
@@ -197,7 +220,11 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
         <h1><?= $title ?></h1>
         <p class="lead"><?= $e($hero['lead'] ?? '') ?></p>
         <div class="hero-actions">
-          <a class="btn btn-accent btn-lg" href="#contact">Request a demo<?= $icon('arrow-right') ?></a>
+          <?php if ($demoShown): ?>
+            <a class="btn btn-accent btn-lg" href="#demo">Try it free for 3 days<?= $icon('arrow-right') ?></a>
+          <?php else: ?>
+            <a class="btn btn-accent btn-lg" href="#contact">Request a demo<?= $icon('arrow-right') ?></a>
+          <?php endif; ?>
           <a class="btn btn-line btn-lg" href="<?= $e($signIn) ?>"><?= $icon('log-in') ?>Sign in</a>
         </div>
         <?php if ($list($hero['points'] ?? []) !== []): ?>
@@ -353,6 +380,56 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     </dialog>
   <?php endif; ?>
 
+  <?php if ($demoShown): ?>
+    <section class="section demo" id="demo">
+      <div class="wrap demo-grid">
+        <div class="demo-copy reveal">
+          <p class="eyebrow"><span></span>Free for three days</p>
+          <h2><?= $e($demo['title'] ?? '') ?></h2>
+          <?php if (($demo['lead'] ?? '') !== ''): ?><p class="demo-lead"><?= $e($demo['lead']) ?></p><?php endif; ?>
+          <?php if ($list($demo['points'] ?? []) !== []): ?>
+            <ul class="ticks">
+              <?php foreach ($list($demo['points']) as $point): ?><li><?= $icon('check') ?><?= $e($point) ?></li><?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
+        </div>
+        <div class="demo-card reveal" data-demo data-demo-url="<?= $e($demoUrl) ?>">
+          <form data-demo-start novalidate>
+            <h3>Ask for your demo</h3>
+            <p class="form-lead">We open it for you and email the sign-in. Your email is your username.</p>
+            <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+            <div class="form-row">
+              <label><span>Name <b>*</b></span><input name="name" required maxlength="100" autocomplete="name"></label>
+              <label><span>Organisation</span><input name="organisation" maxlength="150" autocomplete="organization"></label>
+            </div>
+            <div class="form-row">
+              <label><span>Phone <b>*</b></span><input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
+              <label><span>Email <b>*</b></span><input name="email" type="email" required maxlength="150" autocomplete="email"></label>
+            </div>
+            <p class="notice is-error" data-demo-error role="alert" hidden></p>
+            <button class="btn btn-accent btn-lg btn-block" type="submit"><?= $icon('sparkles') ?>Ask for my demo</button>
+            <p class="demo-small">The demo is open for three days from when we open it. Then it is erased with everything entered in it.</p>
+          </form>
+          <div class="demo-wait" data-demo-wait hidden>
+            <span class="demo-spinner" aria-hidden="true"></span>
+            <h3>Sending your request</h3>
+          </div>
+          <div class="demo-ready" data-demo-ready hidden>
+            <span class="tile is-green"><?= $icon('circle-check') ?></span>
+            <h3>Your request is with us</h3>
+            <p class="demo-done">Thank you, <strong data-demo-name></strong>. We will open your demo shortly and email the sign-in to <strong data-demo-email></strong>.</p>
+            <dl class="demo-sign-in">
+              <div><dt>Username</dt><dd>Your email</dd></div>
+              <div><dt>Password</dt><dd>In the email</dd></div>
+            </dl>
+            <p class="demo-small">The email has a button that signs you straight in. Meanwhile, ask us anything in the chat.</p>
+            <button class="btn btn-line btn-block" type="button" data-chat-open><?= $icon('message-circle-more') ?>Open the chat</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  <?php endif; ?>
+
   <?php if ($shown($why)): ?>
     <section class="section" id="why">
       <div class="wrap">
@@ -369,6 +446,39 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
             </article>
           <?php endforeach; ?>
         </div>
+      </div>
+    </section>
+  <?php endif; ?>
+
+  <?php if ($customersShown): ?>
+    <section class="section section-tint customers" id="customers">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span></span>Customers</p>
+          <h2><?= $e($customers['title'] ?? '') ?></h2>
+          <?php if (($customers['lead'] ?? '') !== ''): ?><p><?= $e($customers['lead']) ?></p><?php endif; ?>
+        </div>
+        <?php if ($customerNames !== []): ?>
+          <ul class="logo-row reveal" aria-label="Customers">
+            <?php foreach ($customerNames as $customer): ?>
+              <li><?php if ($customer['logo'] !== ''): ?><img src="<?= $e($customer['logo']) ?>" alt="<?= $e($customer['name']) ?>" loading="lazy"><?php else: ?><span><?= $e($customer['name']) ?></span><?php endif; ?></li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+        <?php if ($reviews !== []): ?>
+          <div class="review-grid">
+            <?php foreach ($reviews as $review): ?>
+              <figure class="review reveal">
+                <span class="review-mark" aria-hidden="true">&ldquo;</span>
+                <blockquote><?= $e($review['quote']) ?></blockquote>
+                <figcaption>
+                  <span class="review-initial" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr((string) $review['name'], 0, 1))) ?></span>
+                  <span><strong><?= $e($review['name']) ?></strong><?= $e(implode(', ', array_filter([(string) ($review['role'] ?? ''), (string) ($review['organisation'] ?? '')]))) ?></span>
+                </figcaption>
+              </figure>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
       </div>
     </section>
   <?php endif; ?>
@@ -393,6 +503,26 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
               </ul>
               <a class="btn btn-dark btn-block" href="#contact" data-interest="<?= $e($package['name'] ?? '') ?>">Ask for a price</a>
             </article>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </section>
+  <?php endif; ?>
+
+  <?php if (isset($menu['faq'])): ?>
+    <section class="section" id="faq">
+      <div class="wrap faq-grid">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span></span>Questions</p>
+          <h2><?= $e($faq['title'] ?? '') ?></h2>
+          <p>Something else on your mind? <a href="#chat" data-chat-open>Ask us in the chat</a>.</p>
+        </div>
+        <div class="faq-list">
+          <?php foreach ($questions as $i => $item): ?>
+            <details class="faq reveal"<?= $i === 0 ? ' open' : '' ?>>
+              <summary><?= $e($item['question']) ?><span class="faq-sign" aria-hidden="true"></span></summary>
+              <p><?= $e($item['answer']) ?></p>
+            </details>
           <?php endforeach; ?>
         </div>
       </div>

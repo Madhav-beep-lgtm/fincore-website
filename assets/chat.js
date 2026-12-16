@@ -284,6 +284,13 @@
   }
 
   document.addEventListener("visibilitychange", () => { if (!document.hidden && token) poll(); });
+  // A demo asked for on this page begins a chat of its own; its sign-in message is there to read.
+  window.addEventListener("fincore:chat", (event) => {
+    if (token || !event.detail) return;
+    keep(event.detail);
+    showing();
+    poll();
+  });
 
   try { seenTeam = Number(localStorage.getItem(KEY + "-seen")) || 0; } catch (e) { seenTeam = 0; }
   showing();

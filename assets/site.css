@@ -469,3 +469,86 @@ ul { margin: 0; padding: 0; list-style: none; }
   .viewer-step { top: auto; bottom: 18px; margin-top: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .chat-teaser { animation: none; } .chat-scroll { scroll-behavior: auto; } }
+
+/* The three-day demo: the form, the moment it is prepared, and the sign-in once it is ready. */
+.is-green { --tone: #16a34a; }
+.demo { background: radial-gradient(760px 460px at 12% 20%, var(--peach-deep) 0%, transparent 62%), radial-gradient(620px 420px at 90% 85%, #dcfce7 0%, transparent 60%), var(--canvas); border-block: 1px solid var(--line); }
+.demo-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: center; gap: 64px; }
+.demo-copy h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; }
+.demo-lead { margin-top: 16px; color: var(--ink-soft); font-size: 18px; }
+.demo-copy .ticks { margin-top: 26px; }
+.demo-card { padding: 32px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); box-shadow: var(--shadow-lg); }
+.demo-card form, .demo-ready, .demo-wait { display: grid; gap: 16px; }
+.demo-card form[hidden], .demo-ready[hidden], .demo-wait[hidden] { display: none; }
+.demo-card h3 { font-size: 24px; font-weight: 800; }
+.demo-card label { display: grid; gap: 7px; }
+.demo-card label > span { color: var(--ink); font-size: 14px; font-weight: 600; }
+.demo-card b { color: var(--accent-deep); }
+.demo-card input { width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); background: #fffdfb; font: inherit; font-size: 15px; transition: border-color .15s ease, box-shadow .15s ease; }
+.demo-card input:focus { border-color: var(--accent); outline: 0; box-shadow: 0 0 0 4px #fed7aa80; }
+.demo-card .is-invalid { border-color: #dc2626; box-shadow: 0 0 0 4px #fecaca80; }
+.demo-small { color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+.demo-small a { color: var(--accent-deep); font-weight: 600; }
+.demo-wait { justify-items: center; padding: 40px 0; text-align: center; }
+.demo-spinner { width: 46px; height: 46px; border: 4px solid var(--peach-deep); border-top-color: var(--accent); border-radius: 50%; animation: demo-spin .9s linear infinite; }
+@keyframes demo-spin { to { transform: rotate(360deg); } }
+.demo-wait ol { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; list-style: none; text-align: left; }
+.demo-wait li { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; transition: color .3s ease; }
+.demo-wait li::before { width: 18px; height: 18px; flex: 0 0 auto; border: 2px solid var(--line-strong); border-radius: 50%; content: ""; transition: background .3s ease, border-color .3s ease; }
+.demo-wait li.is-on { color: var(--ink); font-weight: 600; }
+.demo-wait li.is-on::before { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 40%, transparent 45%); }
+.demo-wait li.is-done { color: var(--ink-soft); }
+.demo-wait li.is-done::before { border-color: #16a34a; background: #16a34a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 12px no-repeat; }
+.demo-ready .tile { width: 52px; height: 52px; }
+.demo-sign-in { display: grid; margin: 0; border: 1px solid var(--line); border-radius: 14px; background: #fffaf5; }
+.demo-sign-in > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+.demo-sign-in > div + div { border-top: 1px solid var(--line); }
+.demo-sign-in dt { color: var(--muted); font-size: 13.5px; }
+.demo-sign-in dd { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; overflow-wrap: anywhere; text-align: right; }
+.demo-sign-in code { padding: 3px 8px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px var(--line-strong); font: 700 15px/1.4 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; }
+.demo-sign-in button { display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: 8px; color: var(--ink-soft); background: transparent; cursor: pointer; }
+.demo-sign-in button:hover { color: var(--accent-deep); background: var(--peach); }
+.demo-sign-in button.is-copied { color: #16a34a; }
+.demo-sign-in button .i { width: 16px; height: 16px; }
+
+/* Customers: their names or logos, and what they say. */
+.logo-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: -12px 0 40px; padding: 0; list-style: none; }
+.logo-row li { display: grid; min-width: 150px; height: 64px; padding: 0 22px; place-items: center; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.logo-row img { max-width: 140px; max-height: 40px; object-fit: contain; filter: grayscale(1); opacity: .8; transition: filter .2s ease, opacity .2s ease; }
+.logo-row li:hover img { filter: none; opacity: 1; }
+.logo-row span { color: var(--ink-soft); font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.review-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.review { position: relative; display: flex; flex-direction: column; gap: 18px; margin: 0; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); box-shadow: var(--shadow); }
+.review-mark { position: absolute; top: 6px; right: 20px; color: var(--peach-deep); font: 800 72px/1 Georgia, serif; }
+.review blockquote { position: relative; margin: 0; color: var(--ink); font-size: 16px; line-height: 1.65; }
+.review figcaption { display: flex; align-items: center; gap: 12px; margin-top: auto; color: var(--muted); font-size: 13.5px; }
+.review figcaption strong { display: block; color: var(--ink); font-size: 15px; }
+.review-initial { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(145deg, #fb923c, var(--accent-deep)); font-weight: 800; }
+
+/* Questions and answers. */
+.faq-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; gap: 64px; }
+.faq-grid .section-head { position: sticky; top: 110px; margin-bottom: 0; }
+.faq-grid .section-head a { color: var(--accent-deep); font-weight: 600; }
+.faq-list { display: grid; gap: 12px; }
+.faq { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); transition: box-shadow .2s ease, border-color .2s ease; }
+.faq[open] { border-color: var(--peach-deep); box-shadow: var(--shadow); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 22px; color: var(--ink); font-size: 16.5px; font-weight: 700; list-style: none; cursor: pointer; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq-sign { position: relative; width: 26px; height: 26px; flex: 0 0 auto; border-radius: 50%; background: var(--peach); }
+.faq-sign::before, .faq-sign::after { position: absolute; top: 50%; left: 50%; width: 11px; height: 2px; margin: -1px 0 0 -5.5px; border-radius: 2px; background: var(--accent-deep); content: ""; transition: transform .2s ease; }
+.faq-sign::after { transform: rotate(90deg); }
+.faq[open] .faq-sign::after { transform: rotate(0); }
+.faq p { margin: 0; padding: 0 22px 20px; color: var(--ink-soft); font-size: 15.5px; line-height: 1.65; }
+@media (max-width: 1080px) { .review-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .demo-grid, .faq-grid { grid-template-columns: 1fr; gap: 36px; }
+  .faq-grid .section-head { position: static; }
+}
+@media (max-width: 640px) {
+  .demo-card { padding: 22px; }
+  .review-grid { grid-template-columns: 1fr; }
+  .logo-row li { min-width: 0; flex: 1 1 40%; }
+}
+@media (prefers-reduced-motion: reduce) { .demo-spinner { animation-duration: 2.4s; } }
+.notice[hidden] { display: none; }
+.demo-done { margin: 0; color: var(--ink-soft); font-size: 15.5px; line-height: 1.6; }
