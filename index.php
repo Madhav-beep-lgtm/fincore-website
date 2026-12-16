@@ -54,7 +54,6 @@ $packages = $c['packages'] ?? [];
 $contact = $c['contact'] ?? [];
 $images = $c['images'] ?? [];
 $signIn = (string) ($c['links']['sign_in'] ?? $app.'/login');
-$enquiry = (string) ($c['links']['enquiry'] ?? $app.'/website/enquiries');
 $chat = (string) ($c['links']['chat'] ?? $app.'/api/website/chat');
 
 // Each place keeps its icon and colour, whatever its wording says.
@@ -168,17 +167,6 @@ if ($highlight !== '' && ($at = mb_strpos($title, $e($highlight))) !== false) {
 }
 
 $packageItems = $list($packages['items'] ?? []);
-$interests = array_merge(array_map(static function (array $package): string {
-    return (string) $package['name'];
-}, $packageItems), [$raw('Not sure yet')]);
-
-$form = (string) ($_GET['form'] ?? '');
-$formMessages = [
-    'sent' => ['ok', $raw('Thank you. Your request has been sent, and we will be in touch shortly.')],
-    'invalid' => ['error', $raw('Please give your name and phone number, and check the email address.')],
-    'wait' => ['error', $raw('A few requests were just sent from here. Please wait a few minutes before sending another.')],
-    'error' => ['error', $raw('The request could not be sent. Please call or email us instead.')],
-];
 $contacts = array_filter([
     ['phone', $raw('Phone'), $contact['phone'] ?? '', 'tel:'.preg_replace('/[^0-9+]/', '', (string) ($contact['phone'] ?? ''))],
     ['mail', $raw('Email'), $contact['email'] ?? '', 'mailto:'.($contact['email'] ?? '')],
@@ -561,7 +549,7 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
                 <?php foreach ($list($package['modules'] ?? []) as $module): ?><li><?= $icon('check') ?><?= $t((string) $module) ?></li><?php endforeach; ?>
                 <?php if (! empty($package['users'])): ?><li><?= $icon('check') ?><?= $t('Up to %d users', (int) $package['users']) ?></li><?php endif; ?>
               </ul>
-              <a class="btn btn-dark btn-block" href="#contact" data-interest="<?= $e($package['name'] ?? '') ?>"><?= $t('Ask for a price') ?></a>
+              <a class="btn btn-dark btn-block" href="#chat" data-chat-open><?= $t('Ask for a price') ?></a>
             </article>
           <?php endforeach; ?>
         </div>
@@ -611,29 +599,20 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
         </div>
       </div>
 
-      <form class="demo-form reveal" method="POST" action="<?= $e($enquiry) ?>" novalidate data-demo-form>
-        <h3><?= $t('Request a demo') ?></h3>
-        <p class="form-lead"><?= $t('Your message opens a chat with our team, and we answer it right here.') ?></p>
-        <?php if (isset($formMessages[$form])): ?>
-          <p class="notice is-<?= $e($formMessages[$form][0]) ?>" role="<?= $formMessages[$form][0] === 'ok' ? 'status' : 'alert' ?>"><?= $icon($formMessages[$form][0] === 'ok' ? 'circle-check' : 'x') ?><?= $e($formMessages[$form][1]) ?></p>
+      <div class="reach reveal">
+        <?php if ($demoShown): ?>
+          <a class="reach-way" href="#demo">
+            <span class="tile is-green"><?= $icon('sparkles') ?></span>
+            <span><strong><?= $t('Try it free for 3 days') ?></strong><?= $t('Ask for your own demo company. We open it and email you the sign-in.') ?></span>
+            <?= $icon('arrow-right') ?>
+          </a>
         <?php endif; ?>
-        <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-        <div class="form-row">
-          <label><span><?= $t('Name') ?> <b>*</b></span><input name="name" required maxlength="100" autocomplete="name"></label>
-          <label><span><?= $t('Organisation') ?></span><input name="organisation" maxlength="150" autocomplete="organization"></label>
-        </div>
-        <div class="form-row">
-          <label><span><?= $t('Phone') ?> <b>*</b></span><input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
-          <label><span><?= $t('Email') ?></span><input name="email" type="email" maxlength="150" autocomplete="email"></label>
-        </div>
-        <label><span><?= $t('Interested in') ?></span>
-          <select name="interest" data-interest-select>
-            <?php foreach ($interests as $interest): ?><option<?= $interest === $raw('Not sure yet') ? ' selected' : '' ?>><?= $e($interest) ?></option><?php endforeach; ?>
-          </select>
-        </label>
-        <label><span><?= $t('Message') ?></span><textarea name="message" rows="4" maxlength="2000" placeholder="<?= $t('What would you like to see in the demo?') ?>"></textarea></label>
-        <button class="btn btn-accent btn-lg btn-block" type="submit"><?= $icon('message-circle-more') ?><?= $t('Start the conversation') ?></button>
-      </form>
+        <a class="reach-way" href="#chat" data-chat-open>
+          <span class="tile"><?= $icon('message-circle-more') ?></span>
+          <span><strong><?= $t('Chat with us') ?></strong><?= $t('Ask anything, or ask for a price. We answer in the chat, and by email.') ?></span>
+          <?= $icon('arrow-right') ?>
+        </a>
+      </div>
     </div>
   </section>
 </main>

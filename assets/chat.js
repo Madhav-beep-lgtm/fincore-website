@@ -17,7 +17,6 @@
   const box = reply.querySelector("textarea");
   const badge = root.querySelector("[data-chat-badge]");
   const error = root.querySelector("[data-chat-error]");
-  const contactForm = document.querySelector("[data-demo-form]");
   const teaser = root.querySelector("[data-chat-teaser]");
   const word = (text) => (window.FINCORE_TEXT || {})[text] || text;
   const UNREACHABLE = word("We could not reach FinCore just now. Please check your connection and try again, or call us.");
@@ -258,31 +257,6 @@
     box.style.height = "";
     box.style.height = Math.min(box.scrollHeight, 140) + "px";
   });
-
-  // The contact form begins the chat, or adds to the one already open, instead of leaving the page.
-  if (contactForm) {
-    contactForm.addEventListener("submit", async (event) => {
-      if (event.defaultPrevented) return;
-      event.preventDefault();
-      const fields = Object.fromEntries(new FormData(contactForm));
-      const button = contactForm.querySelector("button[type=submit]");
-      button.disabled = true;
-      try {
-        if (token) {
-          const { message, ...details } = fields;
-          await send(message && message.trim() !== "" ? message.trim() : "I would like a demo.", details);
-          setOpen(true);
-        } else {
-          await begin({ ...fields, message: fields.message && fields.message.trim() !== "" ? fields.message : "I would like a demo." });
-        }
-        contactForm.reset();
-      } catch (failure) {
-        setOpen(true);
-        say(failure.message);
-      }
-      button.disabled = false;
-    });
-  }
 
   document.addEventListener("visibilitychange", () => { if (!document.hidden && token) poll(); });
   // A demo asked for on this page begins a chat of its own; its sign-in message is there to read.

@@ -68,6 +68,8 @@ return [
     'What would you like to see in the demo?' => 'डेमोमा के हेर्न चाहनुहुन्छ?',
     'Start the conversation' => 'कुराकानी सुरु गर्नुहोस्',
     'Not sure yet' => 'अझै पक्का छैन',
+    'Ask for your own demo company. We open it and email you the sign-in.' => 'आफ्नै डेमो कम्पनी माग्नुहोस्। हामी खोलिदिन्छौँ र साइन इन इमेलमा पठाउँछौँ।',
+    'Ask anything, or ask for a price. We answer in the chat, and by email.' => 'जे पनि सोध्नुहोस्, वा मूल्य सोध्नुहोस्। हामी च्याटमा र इमेलमा जवाफ दिन्छौँ।',
     'Footer' => 'फुटर',
     'FinCore team' => 'FinCore टोली',
     'We reply here, and by email' => 'हामी यहीँ र इमेलमा जवाफ दिन्छौँ',

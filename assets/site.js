@@ -38,32 +38,6 @@ if ("IntersectionObserver" in window) {
   reveals.forEach((element) => element.classList.add("is-in"));
 }
 
-// "Ask for a price" on a package chooses it in the form.
-document.querySelectorAll("[data-interest]").forEach((link) => {
-  link.addEventListener("click", () => {
-    const select = document.querySelector("[data-interest-select]");
-    if (select) select.value = link.dataset.interest;
-  });
-});
-
-// The form says which required box is empty before it is sent.
-const form = document.querySelector("[data-demo-form]");
-if (form) {
-  form.addEventListener("submit", (event) => {
-    let first = null;
-    form.querySelectorAll("[required], [type=email]").forEach((field) => {
-      const bad = !field.checkValidity() || (field.required && field.value.trim() === "");
-      field.classList.toggle("is-invalid", bad);
-      if (bad && !first) first = field;
-    });
-    if (first) {
-      event.preventDefault();
-      first.focus();
-    }
-  });
-  form.addEventListener("input", (event) => event.target.classList.remove("is-invalid"));
-}
-
 // The screens at the top take turns every five seconds, pausing while the pointer is over them; a name
 // under the frame shows its screen. With reduced motion they change only when a name is pressed.
 const show = document.querySelector("[data-slides]");
