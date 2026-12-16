@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require __DIR__.'/content.php';
+require __DIR__.'/seo.php';
 
 $site = require __DIR__.'/settings.php';
 $app = rtrim((string) $site['app_url'], '/');
@@ -148,6 +149,18 @@ $phonePicture = static function (string $key, string $standard) use ($images, $a
     return ! empty($images[$key]) ? (string) $images[$key] : $asset('gallery/'.$standard.'.webp');
 };
 
+// What search engines and shared links read.
+$seo = $c['seo'] ?? [];
+$base = fincore_base($c);
+$pageTitle = trim((string) ($seo['title'] ?? '')) !== '' ? (string) $seo['title'] : 'FinCore Accounting | '.(($hero['eyebrow'] ?? '') !== '' ? $hero['eyebrow'] : $raw('Cloud accounting'));
+$pageDescription = trim((string) ($seo['description'] ?? '')) !== '' ? (string) $seo['description'] : (string) ($hero['lead'] ?? '');
+$shareImage = ! empty($images['share']) ? (string) $images['share'] : $base.'/assets/share-'.$lang.'.jpg';
+$verification = trim((string) ($seo['google_verification'] ?? ''));
+$analytics = preg_match('/\AG-[A-Z0-9]{4,16}\z/', strtoupper(trim((string) ($seo['analytics_id'] ?? '')))) ? strtoupper(trim((string) $seo['analytics_id'])) : '';
+header('Content-Language: '.$lang);
+// The page at / is read in the language the visitor chose before; a shared cache keeps the two apart.
+header('Vary: Cookie');
+
 $title = $e($hero['title'] ?? '');
 $highlight = trim((string) ($hero['highlight'] ?? ''));
 if ($highlight !== '' && ($at = mb_strpos($title, $e($highlight))) !== false) {
@@ -195,11 +208,34 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FinCore Accounting | <?= $e(($hero['eyebrow'] ?? '') !== '' ? $hero['eyebrow'] : $raw('Cloud accounting')) ?></title>
-  <meta name="description" content="<?= $e($hero['lead'] ?? '') ?>">
-  <meta property="og:title" content="FinCore Accounting">
-  <meta property="og:description" content="<?= $e($hero['title'] ?? '') ?>">
+  <title><?= $e($pageTitle) ?></title>
+  <meta name="description" content="<?= $e($pageDescription) ?>">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="<?= $e(fincore_page($base, $lang)) ?>">
+  <link rel="alternate" hreflang="en" href="<?= $e(fincore_page($base, 'en')) ?>">
+  <link rel="alternate" hreflang="ne" href="<?= $e(fincore_page($base, 'ne')) ?>">
+  <link rel="alternate" hreflang="x-default" href="<?= $e(fincore_page($base, 'en')) ?>">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FinCore Accounting">
+  <meta property="og:title" content="<?= $e($pageTitle) ?>">
+  <meta property="og:description" content="<?= $e($pageDescription) ?>">
+  <meta property="og:url" content="<?= $e(fincore_page($base, $lang)) ?>">
+  <meta property="og:image" content="<?= $e($shareImage) ?>">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="<?= $e($hero['title'] ?? 'FinCore Accounting') ?>">
+  <meta property="og:locale" content="<?= $lang === 'ne' ? 'ne_NP' : 'en_US' ?>">
+  <meta property="og:locale:alternate" content="<?= $lang === 'ne' ? 'en_US' : 'ne_NP' ?>">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<?= $e($pageTitle) ?>">
+  <meta name="twitter:description" content="<?= $e($pageDescription) ?>">
+  <meta name="twitter:image" content="<?= $e($shareImage) ?>">
+  <?php if ($verification !== ''): ?><meta name="google-site-verification" content="<?= $e($verification) ?>"><?php endif; ?>
+  <script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@graph' => fincore_structured($base, $lang, $c, $pageTitle, $pageDescription, $shareImage, $questions)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+  <?php if ($analytics !== ''): ?>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=<?= $e($analytics) ?>"></script>
+    <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", <?= json_encode($analytics) ?>);</script>
+  <?php endif; ?>
   <meta name="theme-color" content="#f97316">
   <link rel="icon" type="image/png" sizes="32x32" href="<?= $e($asset('favicon-32.png')) ?>">
   <link rel="apple-touch-icon" href="<?= $e($asset('apple-touch-icon.png')) ?>">

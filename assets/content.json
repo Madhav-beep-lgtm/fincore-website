@@ -1,4 +1,10 @@
 {
+    "seo": {
+        "title": "FinCore Accounting | Cloud accounting software for Nepal",
+        "description": "Accounting software made for Nepal: books in B.S. or A.D., VAT and TDS with the e-TDS sheet, payroll, stock with phone barcode scanning and fixed assets.",
+        "google_verification": "",
+        "analytics_id": ""
+    },
     "hero": {
         "eyebrow": "Cloud accounting for Nepal",
         "title": "Accounting made for the way Nepal does business.",
@@ -393,6 +399,10 @@
         ]
     },
     "ne": {
+        "seo": {
+            "title": "FinCore Accounting | नेपालका लागि क्लाउड लेखा सफ्टवेयर",
+            "description": "नेपालका लागि बनेको लेखा सफ्टवेयर: बि.सं. वा ई.सं. मा हिसाब, e-TDS पानासहित VAT र TDS, तलब, फोनबाटै बारकोड स्क्यान हुने स्टक र स्थिर सम्पत्ति।"
+        },
         "hero": {
             "eyebrow": "नेपालका लागि क्लाउड लेखा",
             "title": "नेपालमा व्यापार गर्ने तरिकाअनुसार बनेको लेखा सफ्टवेयर।",

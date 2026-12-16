@@ -8,14 +8,19 @@ DirectoryIndex index.php
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # robots.txt and the sitemap are written with the homepage's own address.
+  RewriteRule ^robots\.txt$ robots.php [L]
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
 </IfModule>
+AddType image/jpeg .jpg
 
 # The site is installed with git: its history is never served.
 RedirectMatch 404 /\.git
 
 # The app's address, the code that reads the wording from it, and the copy kept of it are never served.
 RedirectMatch 404 /cache/
-<FilesMatch "^(settings|content|lang)\.php$">
+<FilesMatch "^(settings|content|lang|seo)\.php$">
   Require all denied
 </FilesMatch>
 AddType application/json .json
@@ -35,6 +40,7 @@ AddType font/woff2 .woff2
   ExpiresByType application/javascript "access plus 7 days"
   ExpiresByType image/webp "access plus 30 days"
   ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
   ExpiresByType image/svg+xml "access plus 30 days"
   ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
