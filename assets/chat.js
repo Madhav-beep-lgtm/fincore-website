@@ -74,7 +74,7 @@
       lastDay = message.day;
     }
     const item = document.createElement("div");
-    item.className = `chat-msg is-${message.from}`;
+    item.className = `chat-msg is-${message.from}` + (message.auto ? " is-auto" : "");
     item.dataset.id = message.id;
     const bubble = document.createElement("p");
     bubble.textContent = message.body;
@@ -96,7 +96,8 @@
       item.append(link);
     });
     const meta = document.createElement("small");
-    meta.textContent = message.from === "team" ? `${message.name} · ${message.time}` : message.time;
+    // An automatic answer says so: it was found in the site and the manual, not written by a person.
+    meta.textContent = message.from !== "team" ? message.time : message.auto ? `${message.name} · ${word("automatic answer")} · ${message.time}` : `${message.name} · ${message.time}`;
     item.append(meta);
     thread.append(item);
     last = Math.max(last, message.id);
@@ -202,6 +203,14 @@
       pending.remove();
       add(data.message);
       scroll();
+      // A question about the software is answered at once; the answer follows a moment later, as a reply would.
+      if ((data.answers || []).length) {
+        setTimeout(() => {
+          data.answers.forEach(add);
+          scroll();
+          open ? markSeen() : setBadge();
+        }, 700);
+      }
     } catch (failure) {
       pending.classList.add("is-failed");
       say(failure.message);

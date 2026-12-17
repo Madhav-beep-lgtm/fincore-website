@@ -102,6 +102,7 @@ return [
     'Send a picture: it opens three times, then it is deleted' => 'फोटो पठाउनुहोस्: यो तीन पटक खुल्छ, त्यसपछि मेटिन्छ',
     'Picture, opens %d more times' => 'फोटो, अझै %d पटक खुल्छ',
     'Picture deleted' => 'फोटो मेटियो',
+    'automatic answer' => 'स्वचालित जवाफ',
     'Explore FinCore' => 'FinCore हेर्नुहोस्',
     'Everything FinCore does, a page for each.' => 'FinCore ले गर्ने सबै कुरा, हरेकको आफ्नै पृष्ठमा।',
     'See more' => 'थप हेर्नुहोस्',

@@ -299,6 +299,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .chat-msg.is-visitor p { border-bottom-right-radius: 5px; color: #fff; background: var(--accent-deep); }
 .chat-msg.is-team { align-self: flex-start; }
 .chat-msg.is-team p { border: 1px solid var(--line); border-bottom-left-radius: 5px; background: var(--paper); }
+.chat-msg.is-auto p { border-style: dashed; }
 .chat-msg.is-pending p { opacity: .6; }
 .chat-msg.is-failed p { background: #b91c1c; opacity: 1; }
 .chat-start { display: grid; align-content: start; gap: 12px; margin: 4px 14px 16px; padding: 18px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: var(--shadow); }
