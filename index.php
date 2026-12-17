@@ -123,6 +123,7 @@ $galleryGroups = array_values(array_unique(array_filter(array_column($galleryIte
 $demo = $c['demo'] ?? [];
 $demoUrl = (string) ($c['links']['demo'] ?? $app.'/api/website/demo');
 $grievanceUrl = (string) ($c['links']['grievance'] ?? $app.'/api/website/grievances');
+$grievanceFollow = (string) ($c['links']['grievance_follow'] ?? $app.'/grievance/follow');
 // After the free demo: more days for a payment, as the platform owner set them.
 $extendPrice = (float) ($demo['extension_price'] ?? 1000);
 $extendLabel = 'Rs '.number_format($extendPrice, $extendPrice == floor($extendPrice) ? 0 : 2);
@@ -207,7 +208,7 @@ $pages = array_filter([
     'packages' => isset($menu['packages']) || isset($menu['faq']) ? [$raw('Packages'), ['packages', 'faq'], isset($menu['packages']) ? 'packages' : 'faq', (string) ($packages['lead'] ?? '')] : null,
     'contact' => [$raw('Contact'), ['contact'], 'contact', (string) ($contact['lead'] ?? '')],
     'try-free' => $demoShown ? [$raw('Try it free'), ['demo'], 'demo', (string) ($demo['lead'] ?? '')] : null,
-    'grievance' => [$raw('Grievance'), ['grievance'], 'grievance', $raw('Tell the FinCore team about a problem or a complaint. You are given a number, and we answer you by email.')],
+    'grievance' => [$raw('Grievance'), ['grievance'], 'grievance', $raw('For companies using FinCore: tell our team about a problem or a complaint, with your company code. You are given a token number to follow it, and we answer you by email.')],
 ]);
 $path = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
 $folder = trim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/'))), '/');
@@ -731,21 +732,30 @@ if ($page !== 'home') {
         <div class="demo-copy reveal">
           <p class="eyebrow"><span></span><?= $t('Grievance') ?></p>
           <<?= $h('grievance') ?>><?= $t('Tell us what went wrong.') ?></<?= $h('grievance') ?>>
-          <p class="demo-lead"><?= $t('Tell the FinCore team about a problem or a complaint. You are given a number, and we answer you by email.') ?></p>
+          <p class="demo-lead"><?= $t('For companies using FinCore: tell our team about a problem or a complaint, with your company code. You are given a token number to follow it, and we answer you by email.') ?></p>
           <ul class="ticks">
             <li><?= $icon('check') ?><?= $t('A member of our team takes it up') ?></li>
-            <li><?= $icon('check') ?><?= $t('Follow it and reply by the link we email you') ?></li>
+            <li><?= $icon('check') ?><?= $t('Follow it with your company code and its token number') ?></li>
             <li><?= $icon('check') ?><?= $t('A picture you send opens three times, then it is deleted') ?></li>
           </ul>
           <p class="demo-small"><?= $t('Already using FinCore? Raise it inside FinCore, under Grievances in the menu.') ?></p>
+          <form class="grievance-follow" method="get" action="<?= $e($grievanceFollow) ?>" id="follow">
+            <h3><?= $icon('search') ?><?= $t('Follow your grievance') ?></h3>
+            <p><?= $t('Write your company code and the token number you were given. Its details and our answers open.') ?></p>
+            <div class="form-row">
+              <label><span><?= $t('Company code') ?> <b>*</b></span><input name="company" required maxlength="64" autocapitalize="none" spellcheck="false"></label>
+              <label><span><?= $t('Token number') ?> <b>*</b></span><input name="code" required maxlength="16" placeholder="K7M2P-9QXA4" autocapitalize="characters" spellcheck="false"></label>
+            </div>
+            <button class="btn btn-dark btn-block" type="submit"><?= $t('Open my grievance') ?><?= $icon('arrow-right') ?></button>
+          </form>
         </div>
         <div class="demo-card reveal" data-grievance data-grievance-url="<?= $e($grievanceUrl) ?>">
           <form data-grievance-form novalidate>
             <h3><?= $t('Raise a grievance') ?></h3>
             <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
             <div class="form-row">
+              <label><span><?= $t('Company code') ?> <b>*</b></span><input name="company" required maxlength="64" autocapitalize="none" spellcheck="false" placeholder="<?= $t('The code you sign in with') ?>"></label>
               <label><span><?= $t('Name') ?> <b>*</b></span><input name="name" required maxlength="100" autocomplete="name"></label>
-              <label><span><?= $t('Organisation') ?></span><input name="organisation" maxlength="150" autocomplete="organization"></label>
             </div>
             <div class="form-row">
               <label><span><?= $t('Phone') ?> <b>*</b></span><input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
@@ -769,8 +779,10 @@ if ($page !== 'home') {
           <div class="demo-ready" data-grievance-done hidden>
             <span class="tile is-green"><?= $icon('circle-check') ?></span>
             <h3><?= $t('Your grievance is with us') ?></h3>
-            <p class="demo-done"><?= $t('Its number is') ?> <strong data-grievance-number></strong>. <?= $t('We have emailed you the link to follow it.') ?></p>
-            <a class="btn btn-accent btn-block" href="#" target="_blank" rel="noopener" data-grievance-link><?= $t('Follow your grievance') ?><?= $icon('arrow-right') ?></a>
+            <p class="demo-done"><?= $t('Its number is') ?> <strong data-grievance-number></strong>.</p>
+            <p class="grievance-token"><span><?= $t('Token number') ?></span><strong data-grievance-track></strong></p>
+            <p class="demo-done"><?= $t('Keep the token number: with your company code it opens your grievance under Follow your grievance. We have emailed it to you too.') ?></p>
+            <a class="btn btn-accent btn-block" href="#" data-grievance-link><?= $t('Follow your grievance') ?><?= $icon('arrow-right') ?></a>
           </div>
         </div>
       </div>
@@ -842,7 +854,7 @@ if ($page !== 'home') {
         <small class="chat-by"><?= $t('FinCore team') ?></small>
         <?php if ($chatReplies !== []): ?>
           <div class="chat-quick" aria-label="<?= $t('Quick replies') ?>">
-            <?php foreach ($chatReplies as $reply): ?><button type="button" data-chat-quick><?= $e($reply) ?></button><?php endforeach; ?>
+            <?php foreach ($chatReplies as $reply): ?><button type="button" data-chat-quick<?php if (stripos($reply, 'demo') !== false || strpos($reply, 'डेमो') !== false): ?> data-chat-demo="<?= $e($link('try-free')) ?>#demo"<?php endif; ?>><?= $e($reply) ?></button><?php endforeach; ?>
           </div>
         <?php endif; ?>
       </div>

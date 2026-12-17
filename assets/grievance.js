@@ -1,5 +1,5 @@
-// The grievance form: sent to the app with its picture, if any; the number and the link to follow it are
-// shown once it is in.
+// The grievance form: sent to the app with the company code and its picture, if any; the number and the
+// token number that follows it are shown once it is in.
 (() => {
   const box = document.querySelector("[data-grievance]");
   if (!box || !window.fetch || !window.FormData) return;
@@ -35,6 +35,7 @@
       return;
     }
     box.querySelector("[data-grievance-number]").textContent = body.number;
+    box.querySelector("[data-grievance-track]").textContent = body.track || "";
     box.querySelector("[data-grievance-link]").href = body.link;
     form.hidden = true;
     done.hidden = false;

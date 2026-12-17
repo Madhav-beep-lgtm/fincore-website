@@ -614,3 +614,18 @@ html[lang="ne"] .section-head h1, html[lang="ne"] .contact-copy h1, html[lang="n
 .demo-card textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); background: #fffdfb; font: inherit; font-size: 15px; resize: vertical; }
 .demo-card textarea:focus { border-color: var(--accent); outline: 0; box-shadow: 0 0 0 4px #fed7aa80; }
 .demo-copy .demo-small { margin-top: 18px; }
+
+/* Follow your grievance: the company code and token number open it in FinCore. */
+.grievance-follow { display: grid; gap: 14px; margin-top: 28px; padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+.grievance-follow h3 { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; }
+.grievance-follow h3 svg { width: 20px; height: 20px; color: var(--accent-deep); }
+.grievance-follow p { color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+.grievance-follow label { display: grid; gap: 7px; }
+.grievance-follow label > span { color: var(--ink); font-size: 14px; font-weight: 600; }
+.grievance-follow b { color: var(--accent-deep); }
+.grievance-follow input { width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); background: #fffdfb; font: inherit; font-size: 15px; }
+.grievance-follow input:focus { border-color: var(--accent); outline: 0; box-shadow: 0 0 0 4px #fed7aa80; }
+.grievance-follow input[name=code], .grievance-token strong { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .06em; }
+.grievance-token { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border: 1px dashed var(--accent); border-radius: 12px; background: #fff7ed; }
+.grievance-token span { color: var(--muted); font-size: 14px; font-weight: 600; }
+.grievance-token strong { color: var(--ink); font-size: 22px; }

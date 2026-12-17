@@ -126,8 +126,12 @@
   const poll = async () => {
     if (!token) return;
     try {
-      const data = await request(`/${encodeURIComponent(token)}?after=${last}`);
+      // The team's messages count as seen only while the chat is open in front of the visitor.
+      const seen = open && !document.hidden ? "&seen=1" : "";
+      const data = await request(`/${encodeURIComponent(token)}?after=${last}${seen}`);
       const before = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 40;
+      // Messages the team deleted go from here too.
+      (data.removed || []).forEach((id) => thread.querySelector(`[data-id="${id}"]`)?.remove());
       data.messages.forEach(add);
       if (data.messages.length && before) scroll();
       open ? markSeen() : setBadge();
@@ -153,6 +157,8 @@
       hideTeaser();
       markSeen();
       if (token) {
+        // Opening the chat tells the team their replies were seen.
+        poll();
         scroll();
         box.focus({ preventScroll: true });
       } else {
@@ -161,7 +167,7 @@
         (root.querySelector("[data-chat-quick]") ?? start.querySelector("input:not([tabindex='-1'])")).focus({ preventScroll: true });
       }
     }
-    schedule();
+    if (!value || !token) schedule();
   };
 
   const begin = async (fields) => {
@@ -207,6 +213,19 @@
   root.querySelectorAll("[data-chat-quick]").forEach((button) => button.addEventListener("click", async () => {
     const text = button.textContent.trim();
     say("");
+    // Asking for a demo opens the demo form, which takes the email its sign-in is sent to.
+    const demo = button.dataset.chatDemo;
+    if (demo) {
+      const form = document.getElementById("demo");
+      if (form) {
+        setOpen(false);
+        form.scrollIntoView({ behavior: "smooth", block: "start" });
+        form.querySelector("input:not([type=hidden])")?.focus({ preventScroll: true });
+      } else {
+        location.href = demo;
+      }
+      return;
+    }
     if (token) {
       try { await send(text, {}); } catch (failure) { /* the failed bubble and the message say so */ }
       schedule();
