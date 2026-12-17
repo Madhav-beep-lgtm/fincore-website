@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// sitemap.xml: the homepage in English and in Nepali, each naming the other.
+// sitemap.xml: every page of the site in English and in Nepali, each naming the other.
 require __DIR__.'/content.php';
 require __DIR__.'/seo.php';
 
@@ -16,11 +16,13 @@ $e = static function (string $value): string {
 header('Content-Type: application/xml; charset=utf-8');
 echo '<?xml version="1.0" encoding="UTF-8"?>'."\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
-foreach (['en', 'ne'] as $lang) {
-    echo "  <url>\n    <loc>".$e(fincore_page($base, $lang))."</loc>\n    <lastmod>".gmdate('Y-m-d', $changed)."</lastmod>\n";
-    foreach (['en', 'ne'] as $other) {
-        echo '    <xhtml:link rel="alternate" hreflang="'.$other.'" href="'.$e(fincore_page($base, $other)).'"/>'."\n";
+foreach (fincore_pages() as $path) {
+    foreach (['en', 'ne'] as $lang) {
+        echo "  <url>\n    <loc>".$e(fincore_page($base, $lang, $path))."</loc>\n    <lastmod>".gmdate('Y-m-d', $changed)."</lastmod>\n";
+        foreach (['en', 'ne'] as $other) {
+            echo '    <xhtml:link rel="alternate" hreflang="'.$other.'" href="'.$e(fincore_page($base, $other, $path)).'"/>'."\n";
+        }
+        echo '    <xhtml:link rel="alternate" hreflang="x-default" href="'.$e(fincore_page($base, 'en', $path)).'"/>'."\n  </url>\n";
     }
-    echo '    <xhtml:link rel="alternate" hreflang="x-default" href="'.$e(fincore_page($base, 'en')).'"/>'."\n  </url>\n";
 }
 echo "</urlset>\n";

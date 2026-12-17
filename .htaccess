@@ -12,6 +12,16 @@ DirectoryIndex index.php
   # robots.txt and the sitemap are written with the homepage's own address.
   RewriteRule ^robots\.txt$ robots.php [L]
   RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+  # Each part of the site has its own address, served by the homepage's page.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^(engines|barcode|features|screens|packages|contact|try-free)/?$ index.php [L,QSA]
+  # Any other address that is not a file is answered by the page as not found.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_URI} !^/(assets|cache)/
+  RewriteRule ^[a-z0-9-]+/?$ index.php [L,QSA]
 </IfModule>
 AddType image/jpeg .jpg
 
@@ -20,7 +30,7 @@ RedirectMatch 404 /\.git
 
 # The app's address, the code that reads the wording from it, and the copy kept of it are never served.
 RedirectMatch 404 /cache/
-<FilesMatch "^(settings|content|lang|seo)\.php$">
+<FilesMatch "^(settings|content|lang|seo|dev-router)\.php$">
   Require all denied
 </FilesMatch>
 AddType application/json .json

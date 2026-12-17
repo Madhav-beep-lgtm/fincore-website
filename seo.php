@@ -24,11 +24,22 @@ function fincore_base(array $c): string
 }
 
 /**
- * The address of the page in a language: the English at the homepage itself, the Nepali with ?lang=ne.
+ * The address of a page in a language: the English as it is, the Nepali with ?lang=ne. $path is the
+ * page's own part of the address, empty for the homepage.
  */
-function fincore_page(string $base, string $lang): string
+function fincore_page(string $base, string $lang, string $path = ''): string
 {
-    return $base.'/'.($lang === 'ne' ? '?lang=ne' : '');
+    return $base.'/'.$path.($lang === 'ne' ? '?lang=ne' : '');
+}
+
+/**
+ * The site's pages, by the part of the address after the homepage's.
+ *
+ * @return list<string>
+ */
+function fincore_pages(): array
+{
+    return ['', 'engines', 'barcode', 'features', 'screens', 'packages', 'contact', 'try-free'];
 }
 
 /**

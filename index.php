@@ -195,6 +195,48 @@ $customersShown = $shown($customers) && ($customerNames !== [] || $reviews !== [
 $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     return is_array($fact) && trim((string) ($fact['number'] ?? '')) !== '';
 });
+
+// The site's pages: each part of FinCore at its own address, the homepage an overview of them all. Each
+// page names its title, the sections it shows and the one whose heading is the page's own.
+$pages = array_filter([
+    'engines' => $shown($engines) || $shown($why) ? [$raw('Engines'), ['engines', 'why'], $shown($engines) ? 'engines' : 'why', (string) ($engines['lead'] ?? '')] : null,
+    'barcode' => isset($menu['scanner']) ? [$raw('Barcode'), ['scanner'], 'scanner', (string) ($scanner['lead'] ?? '')] : null,
+    'features' => $shown($features) ? [$raw('Features'), ['features'], 'features', ''] : null,
+    'screens' => isset($menu['gallery']) ? [$raw('Screens'), ['gallery'], 'gallery', (string) ($gallery['lead'] ?? '')] : null,
+    'packages' => isset($menu['packages']) || isset($menu['faq']) ? [$raw('Packages'), ['packages', 'faq'], isset($menu['packages']) ? 'packages' : 'faq', (string) ($packages['lead'] ?? '')] : null,
+    'contact' => [$raw('Contact'), ['contact'], 'contact', (string) ($contact['lead'] ?? '')],
+    'try-free' => $demoShown ? [$raw('Try it free'), ['demo'], 'demo', (string) ($demo['lead'] ?? '')] : null,
+]);
+$path = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
+$folder = trim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/'))), '/');
+if ($folder !== '' && strpos($path.'/', $folder.'/') === 0) {
+    $path = trim(substr($path, strlen($folder)), '/');
+}
+$page = in_array($path, ['', 'index.php'], true) ? 'home' : $path;
+$found = $page === 'home' || isset($pages[$page]);
+if (! $found) {
+    http_response_code(404);
+}
+$sectionsOn = $page === 'home' ? ['hero', 'facts', 'explore', 'customers', 'demo'] : ($found ? $pages[$page][1] : ['missing']);
+$pagePath = $page === 'home' ? '' : $page;
+$on = static function (string $section) use ($sectionsOn): bool {
+    return in_array($section, $sectionsOn, true);
+};
+$mainSection = $page === 'home' ? 'hero' : ($found ? $pages[$page][2] : 'missing');
+// The heading of the page's own section is its h1; the rest are h2.
+$h = static function (string $section) use ($mainSection): string {
+    return $section === $mainSection ? 'h1' : 'h2';
+};
+// A page's address, in the language being read so search engines find the Nepali pages too.
+$link = static function (string $to) use ($base, $lang): string {
+    return $base.'/'.($to === 'home' ? '' : $to).($lang === 'ne' ? '?lang=ne' : '');
+};
+if ($page !== 'home') {
+    $pageTitle = ($found ? $pages[$page][0] : $raw('Page not found')).' | FinCore Accounting';
+    if ($found && trim($pages[$page][3]) !== '') {
+        $pageDescription = $pages[$page][3];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
@@ -204,15 +246,15 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
   <title><?= $e($pageTitle) ?></title>
   <meta name="description" content="<?= $e($pageDescription) ?>">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="<?= $e(fincore_page($base, $lang)) ?>">
-  <link rel="alternate" hreflang="en" href="<?= $e(fincore_page($base, 'en')) ?>">
-  <link rel="alternate" hreflang="ne" href="<?= $e(fincore_page($base, 'ne')) ?>">
-  <link rel="alternate" hreflang="x-default" href="<?= $e(fincore_page($base, 'en')) ?>">
+  <link rel="canonical" href="<?= $e(fincore_page($base, $lang, $pagePath)) ?>">
+  <link rel="alternate" hreflang="en" href="<?= $e(fincore_page($base, 'en', $pagePath)) ?>">
+  <link rel="alternate" hreflang="ne" href="<?= $e(fincore_page($base, 'ne', $pagePath)) ?>">
+  <link rel="alternate" hreflang="x-default" href="<?= $e(fincore_page($base, 'en', $pagePath)) ?>">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="FinCore Accounting">
   <meta property="og:title" content="<?= $e($pageTitle) ?>">
   <meta property="og:description" content="<?= $e($pageDescription) ?>">
-  <meta property="og:url" content="<?= $e(fincore_page($base, $lang)) ?>">
+  <meta property="og:url" content="<?= $e(fincore_page($base, $lang, $pagePath)) ?>">
   <meta property="og:image" content="<?= $e($shareImage) ?>">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -224,7 +266,7 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
   <meta name="twitter:description" content="<?= $e($pageDescription) ?>">
   <meta name="twitter:image" content="<?= $e($shareImage) ?>">
   <?php if ($verification !== ''): ?><meta name="google-site-verification" content="<?= $e($verification) ?>"><?php endif; ?>
-  <script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@graph' => fincore_structured($base, $lang, $c, $pageTitle, $pageDescription, $shareImage, $questions)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+  <script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@graph' => fincore_structured($base, $lang, $c, $pageTitle, $pageDescription, $shareImage, $on('faq') ? $questions : [])], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
   <?php if ($analytics !== ''): ?>
     <script async src="https://www.googletagmanager.com/gtag/js?id=<?= $e($analytics) ?>"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", <?= json_encode($analytics) ?>);</script>
@@ -245,23 +287,28 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
 
 <header class="top" data-top>
   <div class="wrap top-row">
-    <a class="brand" href="#top" aria-label="FinCore Accounting home">
+    <a class="brand" href="<?= $e($link('home')) ?>" aria-label="FinCore Accounting home">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <span class="brand-name">FinCore<small>ACCOUNTING</small></span>
     </a>
     <nav class="menu" id="menu" aria-label="<?= $t('Main') ?>">
-      <?php foreach ($menu as $anchor => $label): ?><?php if (! in_array($anchor, ['why', 'faq'], true)): ?><a href="#<?= $e($anchor) ?>"><?= $e($label) ?></a><?php endif; ?><?php endforeach; ?>
+      <?php foreach ($pages as $slug => [$label]): ?><?php if ($slug !== 'try-free'): ?><a href="<?= $e($link($slug)) ?>"<?= $slug === $page ? ' class="is-current" aria-current="page"' : '' ?>><?= $e($label) ?></a><?php endif; ?><?php endforeach; ?>
+      <span class="menu-extra">
+        <a class="btn btn-line" href="<?= $e($signIn) ?>"><?= $icon('log-in') ?><?= $t('Sign in') ?></a>
+        <?php if ($demoShown): ?><a class="btn btn-accent" href="<?= $e($link('try-free')) ?>"><?= $t('Try it free for 3 days') ?></a><?php endif; ?>
+      </span>
     </nav>
     <div class="top-actions">
       <a class="lang-switch" href="?lang=<?= $lang === 'ne' ? 'en' : 'ne' ?>" hreflang="<?= $lang === 'ne' ? 'en' : 'ne' ?>" lang="<?= $lang === 'ne' ? 'en' : 'ne' ?>"><?= $icon('languages') ?><?= $lang === 'ne' ? 'English' : 'नेपाली' ?></a>
       <a class="btn btn-line" href="<?= $e($signIn) ?>"><?= $icon('log-in') ?><?= $t('Sign in') ?></a>
-      <a class="btn btn-dark" href="<?= $demoShown ? '#demo' : '#contact' ?>"><?= $demoShown ? $t('Try it free') : $t('Request a demo') ?></a>
+      <a class="btn btn-dark" href="<?= $e($link($demoShown ? 'try-free' : 'contact')) ?>"><?= $demoShown ? $t('Try it free') : $t('Request a demo') ?></a>
       <button class="menu-toggle" type="button" aria-controls="menu" aria-expanded="false" aria-label="<?= $t('Open the menu') ?>" data-menu-toggle><?= $icon('menu') ?></button>
     </div>
   </div>
 </header>
 
 <main id="main">
+  <?php if ($on('hero')): ?>
   <section class="hero" id="top">
     <div class="wrap hero-grid">
       <div class="hero-copy reveal">
@@ -270,9 +317,9 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
         <p class="lead"><?= $e($hero['lead'] ?? '') ?></p>
         <div class="hero-actions">
           <?php if ($demoShown): ?>
-            <a class="btn btn-accent btn-lg" href="#demo"><?= $t('Try it free for 3 days') ?><?= $icon('arrow-right') ?></a>
+            <a class="btn btn-accent btn-lg" href="<?= $e($link('try-free')) ?>"><?= $t('Try it free for 3 days') ?><?= $icon('arrow-right') ?></a>
           <?php else: ?>
-            <a class="btn btn-accent btn-lg" href="#contact"><?= $t('Request a demo') ?><?= $icon('arrow-right') ?></a>
+            <a class="btn btn-accent btn-lg" href="<?= $e($link('contact')) ?>"><?= $t('Request a demo') ?><?= $icon('arrow-right') ?></a>
           <?php endif; ?>
           <a class="btn btn-line btn-lg" href="<?= $e($signIn) ?>"><?= $icon('log-in') ?><?= $t('Sign in') ?></a>
         </div>
@@ -305,8 +352,9 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
       </div>
     </div>
   </section>
+  <?php endif; ?>
 
-  <?php if ($facts !== []): ?>
+  <?php if ($on('facts') && $facts !== []): ?>
     <section class="facts" aria-label="<?= $t('At a glance') ?>">
       <div class="wrap facts-row">
         <?php foreach ($facts as $fact): ?><div><strong><?= $e($fact['number']) ?></strong><span><?= $e($fact['text'] ?? '') ?></span></div><?php endforeach; ?>
@@ -314,12 +362,68 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     </section>
   <?php endif; ?>
 
-  <?php if ($shown($engines)): ?>
+  <?php if ($on('explore')): ?>
+    <section class="section explore" id="explore">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span></span><?= $t('Explore FinCore') ?></p>
+          <h2><?= $t('Everything FinCore does, a page for each.') ?></h2>
+        </div>
+        <div class="explore-grid">
+          <?php foreach (['engines' => ['calculator', 'is-violet', $engines['title'] ?? ''], 'barcode' => ['scan-barcode', 'is-cyan', $scanner['title'] ?? ''], 'features' => ['chart-column', 'is-indigo', $features['title'] ?? ''], 'screens' => ['images', 'is-teal', $gallery['title'] ?? ''], 'packages' => ['package', 'is-amber', $packages['title'] ?? ''], 'contact' => ['message-circle-more', 'is-pink', $contact['title'] ?? '']] as $slug => [$exploreIcon, $tone, $words]): ?>
+            <?php if (isset($pages[$slug])): ?>
+              <a class="explore-card <?= $e($tone) ?> reveal" href="<?= $e($link($slug)) ?>">
+                <span class="tile"><?= $icon($exploreIcon) ?></span>
+                <strong><?= $e($pages[$slug][0]) ?></strong>
+                <span><?= $e($words) ?></span>
+                <span class="explore-go"><?= $t('See more') ?><?= $icon('arrow-right') ?></span>
+              </a>
+            <?php endif; ?>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    </section>
+  <?php endif; ?>
+
+  <?php if ($on('customers') && $customersShown): ?>
+    <section class="section section-tint customers" id="customers">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="eyebrow"><span></span><?= $t('Customers') ?></p>
+          <<?= $h('customers') ?>><?= $e($customers['title'] ?? '') ?></<?= $h('customers') ?>>
+          <?php if (($customers['lead'] ?? '') !== ''): ?><p><?= $e($customers['lead']) ?></p><?php endif; ?>
+        </div>
+        <?php if ($customerNames !== []): ?>
+          <ul class="logo-row reveal" aria-label="<?= $t('Customers') ?>">
+            <?php foreach ($customerNames as $customer): ?>
+              <li><?php if ($customer['logo'] !== ''): ?><img src="<?= $e($customer['logo']) ?>" alt="<?= $e($customer['name']) ?>" loading="lazy"><?php else: ?><span><?= $e($customer['name']) ?></span><?php endif; ?></li>
+            <?php endforeach; ?>
+          </ul>
+        <?php endif; ?>
+        <?php if ($reviews !== []): ?>
+          <div class="review-grid">
+            <?php foreach ($reviews as $review): ?>
+              <figure class="review reveal">
+                <span class="review-mark" aria-hidden="true">&ldquo;</span>
+                <blockquote><?= $e($review['quote']) ?></blockquote>
+                <figcaption>
+                  <span class="review-initial" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr((string) $review['name'], 0, 1))) ?></span>
+                  <span><strong><?= $e($review['name']) ?></strong><?= $e(implode(', ', array_filter([(string) ($review['role'] ?? ''), (string) ($review['organisation'] ?? '')]))) ?></span>
+                </figcaption>
+              </figure>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+      </div>
+    </section>
+  <?php endif; ?>
+
+  <?php if ($on('engines') && $shown($engines)): ?>
     <section class="section" id="engines">
       <div class="wrap">
         <div class="section-head reveal">
           <p class="eyebrow"><span></span><?= $t('Engines') ?></p>
-          <h2><?= $e($engines['title'] ?? '') ?></h2>
+          <<?= $h('engines') ?>><?= $e($engines['title'] ?? '') ?></<?= $h('engines') ?>>
           <?php if (($engines['lead'] ?? '') !== ''): ?><p><?= $e($engines['lead']) ?></p><?php endif; ?>
         </div>
         <div class="engine-grid">
@@ -339,12 +443,12 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     </section>
   <?php endif; ?>
 
-  <?php if (isset($menu['scanner'])): ?>
+  <?php if ($on('scanner') && isset($menu['scanner'])): ?>
     <section class="section scanner" id="scanner">
       <div class="wrap scanner-grid">
         <div class="scanner-copy reveal">
           <?php if (($scanner['eyebrow'] ?? '') !== ''): ?><p class="eyebrow"><span></span><?= $e($scanner['eyebrow']) ?></p><?php endif; ?>
-          <h2><?= $e($scanner['title'] ?? '') ?></h2>
+          <<?= $h('scanner') ?>><?= $e($scanner['title'] ?? '') ?></<?= $h('scanner') ?>>
           <?php if (($scanner['lead'] ?? '') !== ''): ?><p class="scanner-lead"><?= $e($scanner['lead']) ?></p><?php endif; ?>
           <ol class="scanner-points">
             <?php foreach ($scannerPoints as $i => $point): ?>
@@ -362,12 +466,12 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     </section>
   <?php endif; ?>
 
-  <?php if ($shown($features)): ?>
+  <?php if ($on('features') && $shown($features)): ?>
     <section class="section section-tint" id="features">
       <div class="wrap">
         <div class="section-head reveal">
           <p class="eyebrow"><span></span><?= $t('Features') ?></p>
-          <h2><?= $e($features['title'] ?? '') ?></h2>
+          <<?= $h('features') ?>><?= $e($features['title'] ?? '') ?></<?= $h('features') ?>>
         </div>
         <?php foreach ($list($features['items'] ?? []) as $i => $feature): ?>
           <?php [$featureIcon, $tone, $shot, $cropped] = $featureMarks[$i] ?? ['check', '', 'reports', false]; $key = 'feature'.($i + 1); ?>
@@ -387,12 +491,12 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     </section>
   <?php endif; ?>
 
-  <?php if (isset($menu['gallery'])): ?>
+  <?php if ($on('gallery') && isset($menu['gallery'])): ?>
     <section class="section" id="gallery">
       <div class="wrap">
         <div class="section-head reveal">
           <p class="eyebrow"><span></span><?= $t('Screens') ?></p>
-          <h2><?= $e($gallery['title'] ?? '') ?></h2>
+          <<?= $h('gallery') ?>><?= $e($gallery['title'] ?? '') ?></<?= $h('gallery') ?>>
           <?php if (($gallery['lead'] ?? '') !== ''): ?><p><?= $e($gallery['lead']) ?></p><?php endif; ?>
         </div>
         <?php if (count($galleryGroups) > 1): ?>
@@ -429,12 +533,12 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     </dialog>
   <?php endif; ?>
 
-  <?php if ($demoShown): ?>
+  <?php if ($on('demo') && $demoShown): ?>
     <section class="section demo" id="demo">
       <div class="wrap demo-grid">
         <div class="demo-copy reveal">
           <p class="eyebrow"><span></span><?= $t('Free for three days') ?></p>
-          <h2><?= $e($demo['title'] ?? '') ?></h2>
+          <<?= $h('demo') ?>><?= $e($demo['title'] ?? '') ?></<?= $h('demo') ?>>
           <?php if (($demo['lead'] ?? '') !== ''): ?><p class="demo-lead"><?= $e($demo['lead']) ?></p><?php endif; ?>
           <?php if ($list($demo['points'] ?? []) !== []): ?>
             <ul class="ticks">
@@ -506,12 +610,12 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     </section>
   <?php endif; ?>
 
-  <?php if ($shown($why)): ?>
+  <?php if ($on('why') && $shown($why)): ?>
     <section class="section" id="why">
       <div class="wrap">
         <div class="section-head reveal">
           <p class="eyebrow"><span></span><?= $t('Why FinCore') ?></p>
-          <h2><?= $e($why['title'] ?? '') ?></h2>
+          <<?= $h('why') ?>><?= $e($why['title'] ?? '') ?></<?= $h('why') ?>>
         </div>
         <div class="reason-grid">
           <?php foreach ($list($why['items'] ?? []) as $i => $reason): ?>
@@ -526,45 +630,13 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     </section>
   <?php endif; ?>
 
-  <?php if ($customersShown): ?>
-    <section class="section section-tint customers" id="customers">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow"><span></span><?= $t('Customers') ?></p>
-          <h2><?= $e($customers['title'] ?? '') ?></h2>
-          <?php if (($customers['lead'] ?? '') !== ''): ?><p><?= $e($customers['lead']) ?></p><?php endif; ?>
-        </div>
-        <?php if ($customerNames !== []): ?>
-          <ul class="logo-row reveal" aria-label="<?= $t('Customers') ?>">
-            <?php foreach ($customerNames as $customer): ?>
-              <li><?php if ($customer['logo'] !== ''): ?><img src="<?= $e($customer['logo']) ?>" alt="<?= $e($customer['name']) ?>" loading="lazy"><?php else: ?><span><?= $e($customer['name']) ?></span><?php endif; ?></li>
-            <?php endforeach; ?>
-          </ul>
-        <?php endif; ?>
-        <?php if ($reviews !== []): ?>
-          <div class="review-grid">
-            <?php foreach ($reviews as $review): ?>
-              <figure class="review reveal">
-                <span class="review-mark" aria-hidden="true">&ldquo;</span>
-                <blockquote><?= $e($review['quote']) ?></blockquote>
-                <figcaption>
-                  <span class="review-initial" aria-hidden="true"><?= $e(mb_strtoupper(mb_substr((string) $review['name'], 0, 1))) ?></span>
-                  <span><strong><?= $e($review['name']) ?></strong><?= $e(implode(', ', array_filter([(string) ($review['role'] ?? ''), (string) ($review['organisation'] ?? '')]))) ?></span>
-                </figcaption>
-              </figure>
-            <?php endforeach; ?>
-          </div>
-        <?php endif; ?>
-      </div>
-    </section>
-  <?php endif; ?>
 
-  <?php if (isset($menu['packages'])): ?>
+  <?php if ($on('packages') && isset($menu['packages'])): ?>
     <section class="section section-tint" id="packages">
       <div class="wrap">
         <div class="section-head reveal">
           <p class="eyebrow"><span></span><?= $t('Packages') ?></p>
-          <h2><?= $e($packages['title'] ?? '') ?></h2>
+          <<?= $h('packages') ?>><?= $e($packages['title'] ?? '') ?></<?= $h('packages') ?>>
           <?php if (($packages['lead'] ?? '') !== ''): ?><p><?= $e($packages['lead']) ?></p><?php endif; ?>
         </div>
         <div class="package-grid">
@@ -585,12 +657,12 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     </section>
   <?php endif; ?>
 
-  <?php if (isset($menu['faq'])): ?>
+  <?php if ($on('faq') && isset($menu['faq'])): ?>
     <section class="section" id="faq">
       <div class="wrap faq-grid">
         <div class="section-head reveal">
           <p class="eyebrow"><span></span><?= $t('Questions') ?></p>
-          <h2><?= $e($faq['title'] ?? '') ?></h2>
+          <<?= $h('faq') ?>><?= $e($faq['title'] ?? '') ?></<?= $h('faq') ?>>
           <p><?= $t('Something else on your mind?') ?> <a href="#chat" data-chat-open><?= $t('Ask us in the chat') ?></a>.</p>
         </div>
         <div class="faq-list">
@@ -605,11 +677,12 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
     </section>
   <?php endif; ?>
 
+  <?php if ($on('contact')): ?>
   <section class="section" id="contact">
     <div class="wrap contact-grid">
       <div class="contact-copy reveal">
         <p class="eyebrow"><span></span><?= $t('Contact') ?></p>
-        <h2><?= $e($contact['title'] ?? '') ?></h2>
+        <<?= $h('contact') ?>><?= $e($contact['title'] ?? '') ?></<?= $h('contact') ?>>
         <?php if (($contact['lead'] ?? '') !== ''): ?><p><?= $e($contact['lead']) ?></p><?php endif; ?>
         <?php if ($contacts !== []): ?>
           <ul class="contact-list">
@@ -629,7 +702,7 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
 
       <div class="reach reveal">
         <?php if ($demoShown): ?>
-          <a class="reach-way" href="#demo">
+          <a class="reach-way" href="<?= $e($link('try-free')) ?>">
             <span class="tile is-green"><?= $icon('sparkles') ?></span>
             <span><strong><?= $t('Try it free for 3 days') ?></strong><?= $t('Ask for your own demo company. We open it and email you the sign-in.') ?></span>
             <?= $icon('arrow-right') ?>
@@ -643,16 +716,44 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
       </div>
     </div>
   </section>
+  <?php endif; ?>
+  <?php if ($on('missing')): ?>
+    <section class="section missing">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow"><span></span>404</p>
+          <h1><?= $t('Page not found') ?></h1>
+          <p><?= $t('This page is not here. It may have moved.') ?></p>
+        </div>
+        <a class="btn btn-accent btn-lg" href="<?= $e($link('home')) ?>"><?= $t('Go to the homepage') ?><?= $icon('arrow-right') ?></a>
+      </div>
+    </section>
+  <?php endif; ?>
+
+  <?php if ($found && ! in_array($page, ['home', 'try-free'], true) && $demoShown): ?>
+    <section class="cta-band">
+      <div class="wrap cta-row reveal">
+        <div>
+          <h2><?= $e($demo['title'] ?? '') ?></h2>
+          <p><?= $t('Ask for your own demo company. We open it and email you the sign-in.') ?></p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-accent btn-lg" href="<?= $e($link('try-free')) ?>"><?= $t('Try it free for 3 days') ?><?= $icon('arrow-right') ?></a>
+          <a class="btn btn-line btn-lg" href="#chat" data-chat-open><?= $icon('message-circle-more') ?><?= $t('Chat with us') ?></a>
+        </div>
+      </div>
+    </section>
+  <?php endif; ?>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-row">
-    <a class="brand" href="#top" aria-label="FinCore Accounting home">
+    <a class="brand" href="<?= $e($link('home')) ?>" aria-label="FinCore Accounting home">
       <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <span class="brand-name">FinCore<small>ACCOUNTING</small></span>
     </a>
     <nav aria-label="<?= $t('Footer') ?>">
-      <?php foreach ($menu as $anchor => $label): ?><?php if ($anchor !== 'why'): ?><a href="#<?= $e($anchor) ?>"><?= $e($label) ?></a><?php endif; ?><?php endforeach; ?>
+      <?php foreach ($pages as $slug => [$label]): ?><a href="<?= $e($link($slug)) ?>"><?= $e($label) ?></a><?php endforeach; ?>
       <a href="<?= $e($signIn) ?>"><?= $t('Sign in') ?></a>
     </nav>
     <p>© <?= date('Y') ?> FinCore Accounting</p>

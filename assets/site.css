@@ -115,7 +115,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .section { padding: 104px 0; }
 .section-tint { background: linear-gradient(180deg, var(--peach) 0%, #fffaf5 100%); border-block: 1px solid var(--line); }
 .section-head { max-width: 720px; margin-bottom: 52px; }
-.section-head h2, .contact-copy h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; }
+.section-head h1, .section-head h2, .contact-copy h1, .contact-copy h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; }
 .section-head > p:not(.eyebrow), .contact-copy > p:not(.eyebrow) { margin-top: 16px; color: var(--ink-soft); font-size: 18px; }
 
 /* Coloured icon tiles, as in the app */
@@ -385,7 +385,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* The phone as the barcode scanner. */
 .scanner { overflow: hidden; background: radial-gradient(700px 480px at 85% 30%, #cffafe 0%, transparent 60%), radial-gradient(600px 420px at 10% 90%, var(--peach) 0%, transparent 60%), var(--canvas); border-block: 1px solid var(--line); }
 .scanner-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 64px; }
-.scanner-copy h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; }
+.scanner-copy h1, .scanner-copy h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; }
 .scanner-lead { margin-top: 16px; color: var(--ink-soft); font-size: 18px; }
 .scanner-points { display: grid; gap: 14px; margin: 30px 0 0; padding: 0; list-style: none; }
 .scanner-points li { display: flex; align-items: flex-start; gap: 16px; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: #ffffffcc; box-shadow: var(--shadow); backdrop-filter: blur(6px); }
@@ -474,7 +474,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .is-green { --tone: #16a34a; }
 .demo { background: radial-gradient(760px 460px at 12% 20%, var(--peach-deep) 0%, transparent 62%), radial-gradient(620px 420px at 90% 85%, #dcfce7 0%, transparent 60%), var(--canvas); border-block: 1px solid var(--line); }
 .demo-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: center; gap: 64px; }
-.demo-copy h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; }
+.demo-copy h1, .demo-copy h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; }
 .demo-lead { margin-top: 16px; color: var(--ink-soft); font-size: 18px; }
 .demo-copy .ticks { margin-top: 26px; }
 .demo-card { padding: 32px; border: 1px solid var(--line); border-radius: 22px; background: var(--paper); box-shadow: var(--shadow-lg); }
@@ -561,7 +561,7 @@ html[lang="ne"] h1, html[lang="ne"] h2 { letter-spacing: 0; line-height: 1.25; }
 html[lang="ne"] .eyebrow { letter-spacing: .04em; }
 @media (max-width: 640px) { .lang-switch { padding: 0 8px; } }
 html[lang="ne"] .hero h1 { font-size: clamp(34px, 4vw, 50px); line-height: 1.22; }
-html[lang="ne"] .section-head h2, html[lang="ne"] .contact-copy h2, html[lang="ne"] .scanner-copy h2, html[lang="ne"] .demo-copy h2 { font-size: clamp(28px, 3.1vw, 38px); }
+html[lang="ne"] .section-head h1, html[lang="ne"] .contact-copy h1, html[lang="ne"] .scanner-copy h1, html[lang="ne"] .demo-copy h1, html[lang="ne"] .section-head h2, html[lang="ne"] .contact-copy h2, html[lang="ne"] .scanner-copy h2, html[lang="ne"] .demo-copy h2 { font-size: clamp(28px, 3.1vw, 38px); }
 
 /* Ways to reach FinCore, beside the contact details. */
 .reach { display: grid; align-content: center; gap: 14px; }
@@ -573,3 +573,35 @@ html[lang="ne"] .section-head h2, html[lang="ne"] .contact-copy h2, html[lang="n
 .demo-card select { width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); background: #fffdfb; font: inherit; font-size: 15px; }
 .demo-pay-note { padding: 14px 16px; border: 1px dashed #fdba74; border-radius: 12px; color: var(--ink); background: #fffaf5; font-size: 14.5px; line-height: 1.6; }
 .demo-extend .tile { width: 52px; height: 52px; }
+
+/* The page open is marked in the menu. */
+.menu a.is-current { color: var(--ink); font-weight: 700; }
+.menu a.is-current::after { display: block; height: 2px; margin-top: 3px; border-radius: 2px; background: var(--accent); content: ""; }
+
+/* The homepage's way into each page. */
+.explore-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.explore-card { display: flex; flex-direction: column; gap: 12px; padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink-soft); background: var(--paper); box-shadow: var(--shadow); font-size: 15.5px; line-height: 1.55; text-decoration: none; transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.explore-card:hover { border-color: color-mix(in srgb, var(--tone, var(--accent)) 35%, var(--line)); box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+.explore-card strong { color: var(--ink); font-size: 21px; }
+.explore-go { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; color: var(--tone, var(--accent-deep)); font-size: 14.5px; font-weight: 700; }
+.explore-go .i { width: 16px; height: 16px; transition: transform .2s ease; }
+.explore-card:hover .explore-go .i { transform: translateX(3px); }
+
+/* The way to try FinCore, at the foot of every page but the homepage. */
+.cta-band { padding: 0 0 96px; }
+.cta-row { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 40px 44px; border-radius: 24px; color: #fff; background: radial-gradient(600px 300px at 10% 0%, #ea580c66 0%, transparent 70%), linear-gradient(135deg, #1c1917, #3f2a1d); box-shadow: var(--shadow-lg); }
+.cta-row h2 { color: #fff; font-size: clamp(24px, 2.6vw, 32px); font-weight: 800; letter-spacing: -.02em; }
+.cta-row p { margin-top: 8px; color: #e7d9cc; font-size: 16px; }
+.cta-actions { display: flex; flex-wrap: wrap; gap: 12px; flex: 0 0 auto; }
+.cta-row .btn-line { border-color: #ffffff40; color: #fff; background: #ffffff12; }
+.cta-row .btn-line:hover { background: #ffffff24; }
+.missing { padding-top: 140px; min-height: 50vh; }
+@media (max-width: 1080px) { .explore-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .cta-row { flex-direction: column; align-items: flex-start; padding: 32px 28px; } }
+@media (max-width: 640px) { .explore-grid { grid-template-columns: 1fr; } }
+.menu-extra { display: none; }
+@media (max-width: 860px) {
+  .menu-extra { display: grid; gap: 10px; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .menu-extra .btn { justify-content: center; }
+  .menu a.is-current::after { width: 28px; }
+}
