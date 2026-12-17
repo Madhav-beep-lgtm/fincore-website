@@ -351,7 +351,10 @@
             "Every engine open",
             "Your phone as the barcode scanner",
             "A short tour at your first sign-in"
-        ]
+        ],
+        "extension_price": "1000",
+        "extension_days": 7,
+        "payment_note": ""
     },
     "customers": {
         "show": true,
@@ -683,7 +686,8 @@
                 "सबै इन्जिन खुला",
                 "तपाईंको फोन नै बारकोड स्क्यानर",
                 "पहिलो साइन इनमा छोटो परिचय यात्रा"
-            ]
+            ],
+            "payment_note": ""
         },
         "customers": {
             "title": "FinCore मा हिसाब राख्ने व्यवसायहरू।",

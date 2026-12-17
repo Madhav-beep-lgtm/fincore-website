@@ -122,6 +122,11 @@ $galleryGroups = array_values(array_unique(array_filter(array_column($galleryIte
 // The three-day demo, the customers and their words, and the questions answered.
 $demo = $c['demo'] ?? [];
 $demoUrl = (string) ($c['links']['demo'] ?? $app.'/api/website/demo');
+// After the free demo: more days for a payment, as the platform owner set them.
+$extendPrice = (float) ($demo['extension_price'] ?? 1000);
+$extendLabel = 'Rs '.number_format($extendPrice, $extendPrice == floor($extendPrice) ? 0 : 2);
+$extendDays = max(1, (int) ($demo['extension_days'] ?? 7));
+$payNote = trim((string) ($demo['payment_note'] ?? ''));
 $customers = $c['customers'] ?? [];
 $customerNames = [];
 foreach ($list($customers['names'] ?? []) as $i => $name) {
@@ -437,7 +442,7 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
             </ul>
           <?php endif; ?>
         </div>
-        <div class="demo-card reveal" data-demo data-demo-url="<?= $e($demoUrl) ?>">
+        <div class="demo-card reveal" data-demo data-demo-url="<?= $e($demoUrl) ?>" data-demo-extend-url="<?= $e(rtrim($demoUrl, '/').'/extend') ?>">
           <form data-demo-start novalidate>
             <h3><?= $t('Ask for your demo') ?></h3>
             <p class="form-lead"><?= $t('We open it for you and email the sign-in. Your email is your username.') ?></p>
@@ -457,6 +462,29 @@ $facts = array_filter($list($c['facts'] ?? []), static function ($fact): bool {
           <div class="demo-wait" data-demo-wait hidden>
             <span class="demo-spinner" aria-hidden="true"></span>
             <h3><?= $t('Sending your request') ?></h3>
+          </div>
+          <form class="demo-extend" data-demo-extend novalidate hidden>
+            <span class="tile is-amber"><?= $icon('calendar') ?></span>
+            <h3><?= $t('%d more days for %s', $extendDays, $extendLabel) ?></h3>
+            <p class="demo-done" data-demo-extend-why></p>
+            <div class="demo-pay-note"><?= $payNote !== '' ? nl2br($e($payNote)) : $t('Ask us in the chat how to pay: we send you the details.') ?></div>
+            <div class="form-row">
+              <label><span><?= $t('Paid by') ?> <b>*</b></span>
+                <select name="method" required>
+                  <option value="esewa">eSewa</option><option value="khalti">Khalti</option><option value="bank"><?= $t('Bank transfer') ?></option><option value="other"><?= $t('Other') ?></option>
+                </select>
+              </label>
+              <label><span><?= $t('Payment reference') ?> <b>*</b></span><input name="reference" required minlength="4" maxlength="120" autocomplete="off" placeholder="<?= $t('Transaction ID') ?>"></label>
+            </div>
+            <p class="notice is-error" data-demo-extend-error role="alert" hidden></p>
+            <button class="btn btn-accent btn-lg btn-block" type="submit"><?= $icon('send') ?><?= $t('Send the payment reference') ?></button>
+            <p class="demo-small"><?= $t('We check the payment and email you. Your demo stays open, with everything you entered in it.') ?></p>
+          </form>
+          <div class="demo-ready" data-demo-paid hidden>
+            <span class="tile is-green"><?= $icon('circle-check') ?></span>
+            <h3><?= $t('Payment sent') ?></h3>
+            <p class="demo-done"><?= $t('We will check it and email you once your demo is open for more days.') ?></p>
+            <button class="btn btn-line btn-block" type="button" data-chat-open><?= $icon('message-circle-more') ?><?= $t('Open the chat') ?></button>
           </div>
           <div class="demo-ready" data-demo-ready hidden>
             <span class="tile is-green"><?= $icon('circle-check') ?></span>

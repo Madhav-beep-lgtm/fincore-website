@@ -570,3 +570,6 @@ html[lang="ne"] .section-head h2, html[lang="ne"] .contact-copy h2, html[lang="n
 .reach-way strong { display: block; margin-bottom: 3px; color: var(--ink); font-size: 18px; }
 .reach-way > .i:last-child { width: 20px; height: 20px; flex: 0 0 auto; margin-left: auto; color: var(--accent-deep); }
 @media (max-width: 640px) { .reach-way { padding: 18px; gap: 14px; } }
+.demo-card select { width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); background: #fffdfb; font: inherit; font-size: 15px; }
+.demo-pay-note { padding: 14px 16px; border: 1px dashed #fdba74; border-radius: 12px; color: var(--ink); background: #fffaf5; font-size: 14.5px; line-height: 1.6; }
+.demo-extend .tile { width: 52px; height: 52px; }
