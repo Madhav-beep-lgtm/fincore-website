@@ -40,7 +40,7 @@
   };
 
   const request = async (path, data) => {
-    const options = data ? { method: "POST", body: new URLSearchParams(data) } : { cache: "no-store" };
+    const options = data ? { method: "POST", body: data instanceof FormData ? data : new URLSearchParams(data) } : { cache: "no-store" };
     let response;
     try {
       response = await fetch(base + path, options);
@@ -78,9 +78,26 @@
     item.dataset.id = message.id;
     const bubble = document.createElement("p");
     bubble.textContent = message.body;
+    item.append(bubble);
+    // Pictures sent with it: each opens a few times, then it is deleted.
+    (message.files || []).forEach((file) => {
+      const link = document.createElement(file.left > 0 ? "a" : "span");
+      link.className = "chat-file" + (file.left > 0 ? "" : " is-gone");
+      if (file.left > 0) {
+        link.href = file.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.addEventListener("click", () => setTimeout(() => {
+          file.left -= 1;
+          link.textContent = file.left > 0 ? word("Picture, opens %d more times").replace("%d", String(file.left)) : word("Picture deleted");
+        }, 300));
+      }
+      link.textContent = file.left > 0 ? word("Picture, opens %d more times").replace("%d", String(file.left)) : word("Picture deleted");
+      item.append(link);
+    });
     const meta = document.createElement("small");
     meta.textContent = message.from === "team" ? `${message.name} · ${message.time}` : message.time;
-    item.append(bubble, meta);
+    item.append(meta);
     thread.append(item);
     last = Math.max(last, message.id);
   };
@@ -159,7 +176,7 @@
     scroll();
   };
 
-  const send = async (text, extra) => {
+  const send = async (text, extra, image) => {
     const pending = document.createElement("div");
     pending.className = "chat-msg is-visitor is-pending";
     const bubble = document.createElement("p");
@@ -168,7 +185,14 @@
     thread.append(pending);
     scroll();
     try {
-      const data = await request(`/${encodeURIComponent(token)}`, { body: text, ...extra });
+      let fields = { body: text, ...extra };
+      if (image) {
+        fields = new FormData();
+        fields.set("body", text);
+        Object.entries(extra).forEach(([key, value]) => fields.set(key, value));
+        fields.set("image", image);
+      }
+      const data = await request(`/${encodeURIComponent(token)}`, fields);
       pending.remove();
       add(data.message);
       scroll();
@@ -240,12 +264,20 @@
   reply.addEventListener("submit", async (event) => {
     event.preventDefault();
     const text = box.value.trim();
-    if (!text) return;
+    const picture = reply.querySelector("[data-chat-image]");
+    const image = picture && picture.files.length ? picture.files[0] : null;
+    if (!text && !image) return;
     say("");
     box.value = "";
     box.style.height = "";
-    try { await send(text, {}); } catch (failure) { box.value = text; }
+    if (picture) picture.value = "";
+    reply.classList.remove("has-image");
+    try { await send(text, {}, image); } catch (failure) { box.value = text; }
     schedule();
+  });
+  reply.querySelector("[data-chat-image]")?.addEventListener("change", (event) => {
+    reply.classList.toggle("has-image", event.target.files.length > 0);
+    box.focus();
   });
   box.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {

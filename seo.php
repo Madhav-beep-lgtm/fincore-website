@@ -39,7 +39,7 @@ function fincore_page(string $base, string $lang, string $path = ''): string
  */
 function fincore_pages(): array
 {
-    return ['', 'engines', 'barcode', 'features', 'screens', 'packages', 'contact', 'try-free'];
+    return ['', 'engines', 'barcode', 'features', 'screens', 'packages', 'contact', 'try-free', 'grievance'];
 }
 
 /**

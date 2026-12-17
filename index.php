@@ -122,6 +122,7 @@ $galleryGroups = array_values(array_unique(array_filter(array_column($galleryIte
 // The three-day demo, the customers and their words, and the questions answered.
 $demo = $c['demo'] ?? [];
 $demoUrl = (string) ($c['links']['demo'] ?? $app.'/api/website/demo');
+$grievanceUrl = (string) ($c['links']['grievance'] ?? $app.'/api/website/grievances');
 // After the free demo: more days for a payment, as the platform owner set them.
 $extendPrice = (float) ($demo['extension_price'] ?? 1000);
 $extendLabel = 'Rs '.number_format($extendPrice, $extendPrice == floor($extendPrice) ? 0 : 2);
@@ -206,6 +207,7 @@ $pages = array_filter([
     'packages' => isset($menu['packages']) || isset($menu['faq']) ? [$raw('Packages'), ['packages', 'faq'], isset($menu['packages']) ? 'packages' : 'faq', (string) ($packages['lead'] ?? '')] : null,
     'contact' => [$raw('Contact'), ['contact'], 'contact', (string) ($contact['lead'] ?? '')],
     'try-free' => $demoShown ? [$raw('Try it free'), ['demo'], 'demo', (string) ($demo['lead'] ?? '')] : null,
+    'grievance' => [$raw('Grievance'), ['grievance'], 'grievance', $raw('Tell the FinCore team about a problem or a complaint. You are given a number, and we answer you by email.')],
 ]);
 $path = trim((string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH), '/');
 $folder = trim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/'))), '/');
@@ -276,10 +278,11 @@ if ($page !== 'home') {
   <link rel="apple-touch-icon" href="<?= $e($asset('apple-touch-icon.png')) ?>">
   <link rel="preload" href="<?= $e($asset('inter-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="<?= $e($asset('site.css')) ?>">
-  <script>document.documentElement.classList.add("js");<?php if ($lang === 'ne'): ?>window.FINCORE_TEXT = <?= json_encode(array_intersect_key($words, array_flip(['We could not reach FinCore just now. Please check your connection and try again, or call us.', 'We could not reach FinCore just now. Please check your connection and try again, or ask us in the chat.', 'The message could not be sent. Please try again, or call us.', 'The request could not be sent just now. Please try again in a minute, or ask us in the chat.', '%1$d of %2$d'])), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;<?php endif; ?></script>
+  <script>document.documentElement.classList.add("js");<?php if ($lang === 'ne'): ?>window.FINCORE_TEXT = <?= json_encode(array_intersect_key($words, array_flip(['We could not reach FinCore just now. Please check your connection and try again, or call us.', 'We could not reach FinCore just now. Please check your connection and try again, or ask us in the chat.', 'The message could not be sent. Please try again, or call us.', 'The request could not be sent just now. Please try again in a minute, or ask us in the chat.', '%1$d of %2$d', 'Picture, opens %d more times', 'Picture deleted'])), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;<?php endif; ?></script>
   <script src="<?= $e($asset('site.js')) ?>" defer></script>
   <script src="<?= $e($asset('chat.js')) ?>" defer></script>
   <script src="<?= $e($asset('demo.js')) ?>" defer></script>
+  <script src="<?= $e($asset('grievance.js')) ?>" defer></script>
 </head>
 <body>
 <?php readfile(__DIR__.'/assets/icons.svg'); ?>
@@ -292,7 +295,7 @@ if ($page !== 'home') {
       <span class="brand-name">FinCore<small>ACCOUNTING</small></span>
     </a>
     <nav class="menu" id="menu" aria-label="<?= $t('Main') ?>">
-      <?php foreach ($pages as $slug => [$label]): ?><?php if ($slug !== 'try-free'): ?><a href="<?= $e($link($slug)) ?>"<?= $slug === $page ? ' class="is-current" aria-current="page"' : '' ?>><?= $e($label) ?></a><?php endif; ?><?php endforeach; ?>
+      <?php foreach ($pages as $slug => [$label]): ?><?php if (! in_array($slug, ['try-free', 'grievance'], true)): ?><a href="<?= $e($link($slug)) ?>"<?= $slug === $page ? ' class="is-current" aria-current="page"' : '' ?>><?= $e($label) ?></a><?php endif; ?><?php endforeach; ?>
       <span class="menu-extra">
         <a class="btn btn-line" href="<?= $e($signIn) ?>"><?= $icon('log-in') ?><?= $t('Sign in') ?></a>
         <?php if ($demoShown): ?><a class="btn btn-accent" href="<?= $e($link('try-free')) ?>"><?= $t('Try it free for 3 days') ?></a><?php endif; ?>
@@ -708,6 +711,11 @@ if ($page !== 'home') {
             <?= $icon('arrow-right') ?>
           </a>
         <?php endif; ?>
+        <a class="reach-way" href="<?= $e($link('grievance')) ?>">
+          <span class="tile is-amber"><?= $icon('life-buoy') ?></span>
+          <span><strong><?= $t('Raise a grievance') ?></strong><?= $t('A problem or a complaint: you are given a number and answered by email.') ?></span>
+          <?= $icon('arrow-right') ?>
+        </a>
         <a class="reach-way" href="#chat" data-chat-open>
           <span class="tile"><?= $icon('message-circle-more') ?></span>
           <span><strong><?= $t('Chat with us') ?></strong><?= $t('Ask anything, or ask for a price. We answer in the chat, and by email.') ?></span>
@@ -717,6 +725,58 @@ if ($page !== 'home') {
     </div>
   </section>
   <?php endif; ?>
+  <?php if ($on('grievance')): ?>
+    <section class="section grievance" id="grievance">
+      <div class="wrap demo-grid">
+        <div class="demo-copy reveal">
+          <p class="eyebrow"><span></span><?= $t('Grievance') ?></p>
+          <<?= $h('grievance') ?>><?= $t('Tell us what went wrong.') ?></<?= $h('grievance') ?>>
+          <p class="demo-lead"><?= $t('Tell the FinCore team about a problem or a complaint. You are given a number, and we answer you by email.') ?></p>
+          <ul class="ticks">
+            <li><?= $icon('check') ?><?= $t('A member of our team takes it up') ?></li>
+            <li><?= $icon('check') ?><?= $t('Follow it and reply by the link we email you') ?></li>
+            <li><?= $icon('check') ?><?= $t('A picture you send opens three times, then it is deleted') ?></li>
+          </ul>
+          <p class="demo-small"><?= $t('Already using FinCore? Raise it inside FinCore, under Grievances in the menu.') ?></p>
+        </div>
+        <div class="demo-card reveal" data-grievance data-grievance-url="<?= $e($grievanceUrl) ?>">
+          <form data-grievance-form novalidate>
+            <h3><?= $t('Raise a grievance') ?></h3>
+            <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+            <div class="form-row">
+              <label><span><?= $t('Name') ?> <b>*</b></span><input name="name" required maxlength="100" autocomplete="name"></label>
+              <label><span><?= $t('Organisation') ?></span><input name="organisation" maxlength="150" autocomplete="organization"></label>
+            </div>
+            <div class="form-row">
+              <label><span><?= $t('Phone') ?> <b>*</b></span><input name="phone" type="tel" required maxlength="30" autocomplete="tel"></label>
+              <label><span><?= $t('Email') ?> <b>*</b></span><input name="email" type="email" required maxlength="150" autocomplete="email"></label>
+            </div>
+            <div class="form-row">
+              <label><span><?= $t('Subject') ?> <b>*</b></span><input name="subject" required maxlength="160"></label>
+              <label><span><?= $t('About') ?></span>
+                <select name="category">
+                  <?php foreach (['accounts' => 'Accounts and vouchers', 'tax' => 'VAT and TDS', 'inventory' => 'Inventory and barcodes', 'payroll' => 'Payroll', 'signin' => 'Sign-in and users', 'billing' => 'Subscription and billing', 'demo' => 'Demo', 'other' => 'Something else'] as $value => $label): ?>
+                    <option value="<?= $e($value) ?>"<?= $value === 'other' ? ' selected' : '' ?>><?= $t($label) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </label>
+            </div>
+            <label><span><?= $t('Tell us what happened') ?> <b>*</b></span><textarea name="message" rows="5" required maxlength="4000"></textarea></label>
+            <label><span><?= $t('Picture (optional)') ?></span><input name="image" type="file" accept="image/jpeg,image/png,image/webp"></label>
+            <p class="notice is-error" data-grievance-error role="alert" hidden></p>
+            <button class="btn btn-accent btn-lg btn-block" type="submit"><?= $icon('send') ?><?= $t('Send the grievance') ?></button>
+          </form>
+          <div class="demo-ready" data-grievance-done hidden>
+            <span class="tile is-green"><?= $icon('circle-check') ?></span>
+            <h3><?= $t('Your grievance is with us') ?></h3>
+            <p class="demo-done"><?= $t('Its number is') ?> <strong data-grievance-number></strong>. <?= $t('We have emailed you the link to follow it.') ?></p>
+            <a class="btn btn-accent btn-block" href="#" target="_blank" rel="noopener" data-grievance-link><?= $t('Follow your grievance') ?><?= $icon('arrow-right') ?></a>
+          </div>
+        </div>
+      </div>
+    </section>
+  <?php endif; ?>
+
   <?php if ($on('missing')): ?>
     <section class="section missing">
       <div class="wrap">
@@ -730,7 +790,7 @@ if ($page !== 'home') {
     </section>
   <?php endif; ?>
 
-  <?php if ($found && ! in_array($page, ['home', 'try-free'], true) && $demoShown): ?>
+  <?php if ($found && ! in_array($page, ['home', 'try-free', 'grievance'], true) && $demoShown): ?>
     <section class="cta-band">
       <div class="wrap cta-row reveal">
         <div>
@@ -799,6 +859,7 @@ if ($page !== 'home') {
       </form>
     </div>
     <form class="chat-reply" data-chat-reply hidden>
+      <label class="chat-attach" title="<?= $t('Send a picture: it opens three times, then it is deleted') ?>"><?= $icon('image-plus') ?><input type="file" name="image" accept="image/jpeg,image/png,image/webp" hidden data-chat-image></label>
       <textarea name="body" rows="1" maxlength="2000" placeholder="<?= $t('Write a message') ?>" aria-label="<?= $t('Message') ?>"></textarea>
       <button type="submit" aria-label="<?= $t('Send') ?>"><?= $icon('arrow-up') ?></button>
     </form>

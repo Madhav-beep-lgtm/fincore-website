@@ -16,7 +16,7 @@ DirectoryIndex index.php
   # Each part of the site has its own address, served by the homepage's page.
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^(engines|barcode|features|screens|packages|contact|try-free)/?$ index.php [L,QSA]
+  RewriteRule ^(engines|barcode|features|screens|packages|contact|try-free|grievance)/?$ index.php [L,QSA]
   # Any other address that is not a file is answered by the page as not found.
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
